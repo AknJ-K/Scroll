@@ -1,0 +1,53 @@
+﻿// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
+// See the LICENCE file in the repository root for full licence text.
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using osu.Game.Beatmaps;
+using osu.Game.Rulesets.Objects;
+using osu.Game.Rulesets.Objects.Types;
+using osu.Game.Rulesets.Scroll.Objects;
+using osu.Game.Rulesets.Scroll.UI;
+
+namespace osu.Game.Rulesets.Scroll.Beatmaps
+{
+    public class ScrollBeatmapConverter : BeatmapConverter<ScrollHitObject>
+    {
+        private readonly float minPosition;
+        private readonly float maxPosition;
+
+        public ScrollBeatmapConverter(IBeatmap beatmap, Ruleset ruleset)
+            : base(beatmap, ruleset)
+        {
+            if (beatmap.HitObjects.Any())
+            {
+                minPosition = beatmap.HitObjects.Min(getUsablePosition);
+                maxPosition = beatmap.HitObjects.Max(getUsablePosition);
+            }
+        }
+
+        public override bool CanConvert() => Beatmap.HitObjects.All(h => h is IHasXPosition && h is IHasYPosition);
+
+        protected override Beatmap<ScrollHitObject> CreateBeatmap()
+        {
+            return new ScrollBeatmap();
+        }
+
+        protected override IEnumerable<ScrollHitObject> ConvertHitObject(HitObject original, IBeatmap beatmap, CancellationToken cancellationToken)
+        {
+            yield return new ScrollHitObject
+            {
+                Samples = original.Samples,
+                StartTime = original.StartTime,
+                Action = getAction(original)
+            };
+        }
+
+        private ScrollAction getAction(HitObject hitObject) => (ScrollAction)(int)Math.Clamp(
+            (getUsablePosition(hitObject) - minPosition) / (maxPosition - minPosition) * 4, 0, 3);
+
+        private float getUsablePosition(HitObject h) => (h as IHasYPosition)?.Y ?? ((IHasXPosition)h).X;
+    }
+}
