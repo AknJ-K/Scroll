@@ -11,6 +11,8 @@ namespace osu.Game.Rulesets.Scroll.Objects
 {
     public class ScrollHitObject : HitObject
     {
+        public const float DEFAULT_SIZE = 40;
+
         public ScrollAction Action;
 
         public override Judgement CreateJudgement() => new ScrollJudgement();

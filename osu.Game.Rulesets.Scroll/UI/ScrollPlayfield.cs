@@ -1,6 +1,9 @@
 ﻿// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
+using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using osu.Framework.Allocation;
 using osu.Framework.Audio.Track;
@@ -13,6 +16,11 @@ using osu.Framework.Input.Events;
 using osu.Game.Beatmaps.ControlPoints;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Containers;
+using osu.Game.Rulesets.Judgements;
+using osu.Game.Rulesets.Objects.Drawables;
+using osu.Game.Rulesets.Scoring;
+using osu.Game.Rulesets.Scroll.Objects.Drawables;
+using osu.Game.Rulesets.Scroll.Scoring;
 using osu.Game.Rulesets.UI.Scrolling;
 using osuTK.Graphics;
 
@@ -24,6 +32,9 @@ namespace osu.Game.Rulesets.Scroll.UI
         public const float LANE_HEIGHT = 70;
 
         private ScrollCharacter scroll;
+
+        private Container<HitExplosion> hitExplosionContainer = null;
+        private readonly IDictionary<HitResult, HitExplosionPool> explosionPools = new Dictionary<HitResult, HitExplosionPool>();
 
         [BackgroundDependencyLoader]
         private void load()
@@ -49,6 +60,11 @@ namespace osu.Game.Rulesets.Scroll.UI
                         Children = new Drawable[]
                         {
                             HitObjectContainer,
+                            hitExplosionContainer = new Container<HitExplosion>
+                            {
+                                RelativeSizeAxes = Axes.Both,
+                                Origin = Anchor.Centre,
+                            },
                             scroll = new ScrollCharacter
                             {
                                 Origin = Anchor.Centre,
@@ -57,6 +73,29 @@ namespace osu.Game.Rulesets.Scroll.UI
                     },
                 },
             });
+
+            HitResult[] usableHitResults = Enum.GetValues<HitResult>().Where(new ScrollHitWindows().IsHitResultAllowed).ToArray();
+            foreach (var result in usableHitResults)
+                explosionPools.Add(result, new HitExplosionPool(result));
+            AddRangeInternal(explosionPools.Values);
+        }
+
+        protected override void LoadComplete()
+        {
+            base.LoadComplete();
+            NewResult += OnNewResult;
+        }
+
+        private void addExplosion(DrawableScrollHitObject drawableObject, HitResult result)
+        {
+            hitExplosionContainer.Add(explosionPools[result]
+                .Get(explosion => explosion.Apply(drawableObject)));
+        }
+
+        internal void OnNewResult(DrawableHitObject judgedObject, JudgementResult result)
+        {
+            if (judgedObject is DrawableScrollHitObject scrollHitObject)
+                addExplosion(scrollHitObject, result.Type);
         }
 
         private partial class LaneContainer : BeatSyncedContainer
