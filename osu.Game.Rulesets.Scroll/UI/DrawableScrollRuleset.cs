@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using osu.Framework.Allocation;
 using osu.Framework.Input;
 using osu.Game.Beatmaps;
+using osu.Game.Configuration;
 using osu.Game.Input.Handlers;
 using osu.Game.Replays;
 using osu.Game.Rulesets.Mods;
@@ -20,7 +21,7 @@ namespace osu.Game.Rulesets.Scroll.UI
     [Cached]
     public partial class DrawableScrollRuleset : DrawableScrollingRuleset<ScrollHitObject>
     {
-        private readonly DifficultyRange approach_rate = new DifficultyRange(20_000, 6000, 3000);
+        private readonly DifficultyRange approach_rate = new DifficultyRange(10_000, 2000, 1000);
 
         public DrawableScrollRuleset(ScrollRuleset ruleset, IBeatmap beatmap, IReadOnlyList<Mod> mods = null)
             : base(ruleset, beatmap, mods)
@@ -28,6 +29,7 @@ namespace osu.Game.Rulesets.Scroll.UI
             Direction.Value = ScrollingDirection.Left;
             // TimeRange.Value = 6000;
             TimeRange.Value = IBeatmapDifficultyInfo.DifficultyRange(beatmap.Difficulty.ApproachRate, approach_rate);
+            VisualisationMethod = ScrollVisualisationMethod.Constant;
         }
 
         protected override Playfield CreatePlayfield() => new ScrollPlayfield();
