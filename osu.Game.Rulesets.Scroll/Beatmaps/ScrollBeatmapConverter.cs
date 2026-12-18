@@ -45,8 +45,19 @@ namespace osu.Game.Rulesets.Scroll.Beatmaps
             };
         }
 
-        private ScrollAction getAction(HitObject hitObject) => (ScrollAction)(int)Math.Clamp(
-            (getUsablePosition(hitObject) - minPosition) / (maxPosition - minPosition) * 4, 0, 3);
+        private ScrollAction getAction(HitObject hitObject)
+        {
+            // (ScrollAction)(int)Math.Clamp(
+            // (getUsablePosition(hitObject) - minPosition) / (maxPosition - minPosition) * 6, 0, 5)
+            float position = (getUsablePosition(hitObject) - minPosition) / (maxPosition - minPosition);
+            if (position < 0.075f)
+                return ScrollAction.Left;
+            else if (position > 0.925f)
+                return ScrollAction.Right;
+            else
+                return (ScrollAction)(int)Math.Clamp(
+                    (getUsablePosition(hitObject) - minPosition) / (maxPosition - minPosition) * 4 + 1, 1, 4);
+        }
 
         private float getUsablePosition(HitObject h) => (h as IHasYPosition)?.Y ?? ((IHasXPosition)h).X;
     }

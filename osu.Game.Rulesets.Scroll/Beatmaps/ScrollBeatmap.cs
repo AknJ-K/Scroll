@@ -16,7 +16,7 @@ namespace osu.Game.Rulesets.Scroll.Beatmaps
             {
                 new BeatmapStatistic
                 {
-                    Name = BeatmapStatisticStrings.Notes,
+                    Name = BeatmapStatisticStrings.Hits,
                     CreateIcon = () => new BeatmapStatisticIcon(BeatmapStatisticsIconType.Circles),
                     Content = notes.ToString(),
                     BarDisplayLength = 1

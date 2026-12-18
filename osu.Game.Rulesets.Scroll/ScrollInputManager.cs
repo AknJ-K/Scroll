@@ -17,6 +17,9 @@ namespace osu.Game.Rulesets.Scroll
 
     public enum ScrollAction
     {
+        [Description("Left symbol")]
+        Left,
+
         [Description("Square symbol")]
         Square,
 
@@ -28,5 +31,8 @@ namespace osu.Game.Rulesets.Scroll
 
         [Description("Circle symbol")]
         Circle,
+
+        [Description("Right symbol")]
+        Right,
     }
 }

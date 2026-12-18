@@ -45,10 +45,12 @@ namespace osu.Game.Rulesets.Scroll
 
         public override IEnumerable<KeyBinding> GetDefaultKeyBindings(int variant = 0) => new[]
         {
+            new KeyBinding(InputKey.S, ScrollAction.Left),
             new KeyBinding(InputKey.D, ScrollAction.Square),
             new KeyBinding(InputKey.F, ScrollAction.Cross),
             new KeyBinding(InputKey.J, ScrollAction.Triangle),
             new KeyBinding(InputKey.K, ScrollAction.Circle),
+            new KeyBinding(InputKey.L, ScrollAction.Right),
         };
 
         public override Drawable CreateIcon() => new ScrollRulesetIcon(this);
