@@ -6,11 +6,11 @@ using System.Linq;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
 using osu.Framework.Graphics;
+using osu.Framework.Graphics.Colour;
 using osu.Framework.Graphics.Sprites;
 using osu.Framework.Graphics.Textures;
 using osu.Framework.Input.Bindings;
 using osu.Framework.Input.Events;
-using osu.Game.Audio;
 using osu.Game.Rulesets.Objects.Drawables;
 using osu.Game.Rulesets.Scroll.UI;
 using osuTK;
@@ -20,9 +20,21 @@ namespace osu.Game.Rulesets.Scroll.Objects.Drawables
 {
     public partial class DrawableScrollHitObject : DrawableHitObject<ScrollHitObject>, IKeyBindingHandler<ScrollAction>
     {
+        private readonly ColourInfo[] glow_colours =
+        [
+            ColourInfo.SingleColour(Colour4.Yellow),
+            ColourInfo.SingleColour(Colour4.HotPink),
+            ColourInfo.SingleColour(Colour4.MediumPurple),
+            ColourInfo.SingleColour(Colour4.SeaGreen),
+            ColourInfo.SingleColour(Colour4.Red),
+            ColourInfo.SingleColour(Colour4.SkyBlue),
+        ]; 
+
         public ScrollAction HitAction { get; internal set; }
 
         private bool validActionPressed;
+
+        private Sprite glow = null;
 
         public DrawableScrollHitObject(ScrollHitObject hitObject)
             : base(hitObject)
@@ -42,6 +54,18 @@ namespace osu.Game.Rulesets.Scroll.Objects.Drawables
             {
                 RelativeSizeAxes = Axes.Both,
                 Texture = textures.Get($"Symbols/Symbol{(int)HitAction}"),
+            });
+            AddInternal(glow = new Sprite
+            {
+                RelativeSizeAxes = Axes.Both,
+                Texture = textures.Get("lighting"),
+                Colour = glow_colours[(int)HitAction],
+                Alpha = 0,
+                Blending = BlendingParameters.Additive,
+
+                Anchor = Anchor.Centre,
+                Origin = Anchor.Centre,
+                Scale = new Vector2(2),
             });
         }
 
@@ -88,9 +112,12 @@ namespace osu.Game.Rulesets.Scroll.Objects.Drawables
             {
                 case ArmedState.Idle:
                     validActionPressed = false;
+                    glow.Alpha = 0;
                     break;
 
                 case ArmedState.Hit:
+                    glow.Alpha = 2;
+                    glow.FadeTo(1, 250, Easing.InQuad);
                     Scale = new Vector2(3, 3);
                     this.ScaleTo(new Vector2(-1, 1), 250, Easing.InQuad)
                         .Then().ScaleTo(new Vector2(1, 1), 250)
