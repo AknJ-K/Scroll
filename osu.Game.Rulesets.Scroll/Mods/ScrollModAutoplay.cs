@@ -11,6 +11,6 @@ namespace osu.Game.Rulesets.Scroll.Mods
     public class ScrollModAutoplay : ModAutoplay
     {
         public override ModReplayData CreateReplayData(IBeatmap beatmap, IReadOnlyList<Mod> mods)
-            => new ModReplayData(new ScrollAutoGenerator(beatmap).Generate(), new ModCreatedUser { Username = "sample" });
+            => new ModReplayData(new ScrollAutoGenerator(beatmap).Generate(), new ModCreatedUser { Username = "osu!symbol" });
     }
 }
