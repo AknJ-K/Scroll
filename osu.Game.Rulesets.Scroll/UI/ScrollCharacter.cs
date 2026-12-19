@@ -35,6 +35,13 @@ namespace osu.Game.Rulesets.Scroll.UI
 
         protected override void OnNewBeat(int beatIndex, TimingControlPoint timingPoint, EffectControlPoint effectPoint, ChannelAmplitudes amplitudes)
         {
+            if (beatIndex % timingPoint.TimeSignature.Numerator == 0)
+            {
+                ClearTransforms();
+                X = 0;
+                Y = (int)(beatIndex / (float)timingPoint.TimeSignature.Numerator) % ScrollPlayfield.LANE_COUNT * ScrollPlayfield.LANE_HEIGHT;
+                this.MoveToX(Parent.ChildSize.X, timingPoint.TimeSignature.Numerator * timingPoint.BeatLength);
+            }
             if (effectPoint.KiaiMode)
             {
                 bool direction = beatIndex % 2 == 1;

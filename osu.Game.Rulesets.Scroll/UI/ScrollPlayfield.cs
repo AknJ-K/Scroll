@@ -21,17 +21,19 @@ using osu.Game.Rulesets.Objects.Drawables;
 using osu.Game.Rulesets.Scoring;
 using osu.Game.Rulesets.Scroll.Objects.Drawables;
 using osu.Game.Rulesets.Scroll.Scoring;
+using osu.Game.Rulesets.UI;
 using osu.Game.Rulesets.UI.Scrolling;
 using osuTK.Graphics;
 
 namespace osu.Game.Rulesets.Scroll.UI
 {
     [Cached]
-    public partial class ScrollPlayfield : ScrollingPlayfield
+    public partial class ScrollPlayfield : Playfield
     {
         public const float LANE_HEIGHT = 70;
+        public const int LANE_COUNT = 4;
 
-        private ScrollCharacter scroll;
+        private ScrollCharacter character;
 
         private Container<HitExplosion> hitExplosionContainer = null;
         private readonly IDictionary<HitResult, HitExplosionPool> explosionPools = new Dictionary<HitResult, HitExplosionPool>();
@@ -45,8 +47,8 @@ namespace osu.Game.Rulesets.Scroll.UI
                 {
                     RelativeSizeAxes = Axes.X,
                     AutoSizeAxes = Axes.Y,
-                    Anchor = Anchor.CentreLeft,
-                    Origin = Anchor.CentreLeft,
+                    Anchor = Anchor.Centre,
+                    Origin = Anchor.Centre,
                     Child = new Container
                     {
                         RelativeSizeAxes = Axes.X,
@@ -54,6 +56,7 @@ namespace osu.Game.Rulesets.Scroll.UI
                         Padding = new MarginPadding
                         {
                             Left = 200,
+                            Right = 200,
                             Top = LANE_HEIGHT / 2,
                             Bottom = LANE_HEIGHT / 2
                         },
@@ -65,7 +68,7 @@ namespace osu.Game.Rulesets.Scroll.UI
                                 RelativeSizeAxes = Axes.Both,
                                 Origin = Anchor.Centre,
                             },
-                            scroll = new ScrollCharacter
+                            character = new ScrollCharacter
                             {
                                 Origin = Anchor.Centre,
                             },
@@ -86,10 +89,15 @@ namespace osu.Game.Rulesets.Scroll.UI
             NewResult += OnNewResult;
         }
 
+        protected override HitObjectContainer CreateHitObjectContainer()
+        {
+            return new ScrollHitObjectContainer();
+        }
+
         private void addExplosion(DrawableScrollHitObject drawableObject, HitResult result)
         {
             hitExplosionContainer.Add(explosionPools[result]
-                .Get(explosion => explosion.Apply(drawableObject)));
+                .Get(explosion => explosion.Apply(drawableObject, character)));
         }
 
         internal void OnNewResult(DrawableHitObject judgedObject, JudgementResult result)
@@ -127,11 +135,12 @@ namespace osu.Game.Rulesets.Scroll.UI
                     content,
                 };
 
-                fill.Add(new Lane
-                {
-                    RelativeSizeAxes = Axes.X,
-                    Height = LANE_HEIGHT,
-                });
+                for (int i = 0; i < LANE_COUNT; i++)
+                    fill.Add(new Lane
+                    {
+                        RelativeSizeAxes = Axes.X,
+                        Height = LANE_HEIGHT,
+                    });
             }
 
             private partial class Lane : CompositeDrawable
@@ -144,8 +153,8 @@ namespace osu.Game.Rulesets.Scroll.UI
                         {
                             Colour = Color4.White,
                             RelativeSizeAxes = Axes.Both,
-                            Anchor = Anchor.CentreLeft,
-                            Origin = Anchor.CentreLeft,
+                            Anchor = Anchor.Centre,
+                            Origin = Anchor.Centre,
                             Height = 0.95f,
                         },
                     };

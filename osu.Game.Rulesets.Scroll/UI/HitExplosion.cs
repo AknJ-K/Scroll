@@ -51,8 +51,6 @@ namespace osu.Game.Rulesets.Scroll.UI
             Origin = Anchor.Centre;
 
             Size = new Vector2(ScrollHitObject.DEFAULT_SIZE);
-
-            RelativePositionAxes = Axes.Both;
         }
 
         [BackgroundDependencyLoader]
@@ -75,9 +73,10 @@ namespace osu.Game.Rulesets.Scroll.UI
             });
         }
 
-        public void Apply(DrawableScrollHitObject drawableHitObject)
+        public void Apply(DrawableScrollHitObject drawableHitObject, ScrollCharacter character)
         {
             JudgedObject = drawableHitObject;
+            Position = character.Position;
 
             symbol.Texture = drawableHitObject.SymbolSprite.Texture;
             glow.Colour = glow_colours[(int)JudgedObject.HitAction];
