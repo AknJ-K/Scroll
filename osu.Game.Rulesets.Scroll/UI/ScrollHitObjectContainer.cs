@@ -13,7 +13,7 @@ namespace osu.Game.Rulesets.Scroll.UI
     internal partial class ScrollHitObjectContainer : HitObjectContainer
     {
         private readonly LayoutValue layoutCache = new LayoutValue(Invalidation.RequiredParentSizeToFit | Invalidation.DrawInfo);
-        
+
         [Resolved]
         protected IBeatSyncProvider BeatSyncSource { get; private set; } = null!;
 
@@ -21,6 +21,24 @@ namespace osu.Game.Rulesets.Scroll.UI
         {
             RelativeSizeAxes = Axes.Both;
             AddLayout(layoutCache);
+        }
+
+        public override void Add(HitObjectLifetimeEntry entry)
+        {
+            if (IsLoaded)
+                setComputedLifetime(entry);
+
+            base.Add(entry);
+        }
+
+        protected override void Update()
+        {
+            base.Update();
+
+            if (layoutCache.IsValid) return;
+
+            foreach (var entry in Entries)
+                setComputedLifetime(entry);
         }
 
         protected override void UpdateAfterChildrenLife()
@@ -34,10 +52,14 @@ namespace osu.Game.Rulesets.Scroll.UI
                 double measure = beat / timingPoint.TimeSignature.Numerator;
                 value.X = DrawWidth * ((float)measure % 1);
                 value.Y = ScrollPlayfield.LANE_HEIGHT * ((int)measure % ScrollPlayfield.LANE_COUNT);
-                value.LifetimeStart = value.HitObject.StartTime - timingPoint.BeatLength * timingPoint.TimeSignature.Numerator;
+                setComputedLifetime(aliveEntry.Key);
             }
         }
 
-        
+        private void setComputedLifetime(HitObjectLifetimeEntry entry)
+        {
+            var timingPoint = BeatSyncSource.ControlPoints.TimingPointAt(entry.HitObject.StartTime);
+            entry.LifetimeStart = entry.HitObject.StartTime - timingPoint.BeatLength * timingPoint.TimeSignature.Numerator;
+        }
     }
 }
