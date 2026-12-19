@@ -34,7 +34,10 @@ namespace osu.Game.Rulesets.Scroll
             switch (type)
             {
                 case ModType.Automation:
-                    return new[] { new ScrollModAutoplay() };
+                    return new Mod[] {
+                        new ScrollModAutoplay(),
+                        new ScrollModRelax(),
+                    };
 
                 default:
                     return Array.Empty<Mod>();

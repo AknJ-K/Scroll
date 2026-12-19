@@ -20,7 +20,7 @@ namespace osu.Game.Rulesets.Scroll.Objects.Drawables
 {
     public partial class DrawableScrollHitObject : DrawableHitObject<ScrollHitObject>, IKeyBindingHandler<ScrollAction>
     {
-        public ScrollAction HitAction { get; internal set; }
+        public ScrollAction[] HitActions { get; internal set; }
 
         private bool validActionPressed;
 
@@ -34,16 +34,21 @@ namespace osu.Game.Rulesets.Scroll.Objects.Drawables
             Origin = Anchor.Centre;
             Y = 0;
 
-            HitAction = hitObject.Action;
+            HitActions = hitObject.Actions;
         }
 
         [BackgroundDependencyLoader]
         private void load(ScrollPlayfield playfield, TextureStore textures)
         {
+            Texture texture;
+            if (HitActions.Length == 1)
+                texture = textures.Get($"Symbols/Symbol{(int)HitActions[0]}");
+            else
+                texture = textures.Get("Symbols/Symbol");
             AddInternal(SymbolSprite = new Sprite
             {
                 RelativeSizeAxes = Axes.Both,
-                Texture = textures.Get($"Symbols/Symbol{(int)HitAction}"),
+                Texture = texture,
             });
         }
 
@@ -71,7 +76,7 @@ namespace osu.Game.Rulesets.Scroll.Objects.Drawables
             if (Judged)
                 return false;
 
-            validActionPressed = HitAction == e.Action;
+            validActionPressed = HitActions.Contains(e.Action);
 
             bool result = UpdateResult(true);
 

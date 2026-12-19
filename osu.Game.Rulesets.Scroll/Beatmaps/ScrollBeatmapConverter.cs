@@ -41,7 +41,7 @@ namespace osu.Game.Rulesets.Scroll.Beatmaps
             {
                 Samples = original.Samples,
                 StartTime = original.StartTime,
-                Action = getAction(original)
+                Actions = new ScrollAction[] { getAction(original) },
             };
         }
 

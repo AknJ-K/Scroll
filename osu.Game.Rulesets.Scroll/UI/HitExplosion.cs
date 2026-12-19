@@ -13,6 +13,7 @@ using osu.Game.Rulesets.Scroll.Objects;
 using osu.Game.Rulesets.Scroll.Objects.Drawables;
 using osu.Game.Skinning;
 using osuTK;
+using osuTK.Graphics;
 
 namespace osu.Game.Rulesets.Scroll.UI
 {
@@ -24,7 +25,7 @@ namespace osu.Game.Rulesets.Scroll.UI
             ColourInfo.SingleColour(Colour4.HotPink),
             ColourInfo.SingleColour(Colour4.MediumPurple),
             ColourInfo.SingleColour(Colour4.SeaGreen),
-            ColourInfo.SingleColour(Colour4.Red),
+            ColourInfo.SingleColour(Colour4.IndianRed),
             ColourInfo.SingleColour(Colour4.SkyBlue),
         ];
 
@@ -79,7 +80,10 @@ namespace osu.Game.Rulesets.Scroll.UI
             Position = character.Position;
 
             symbol.Texture = drawableHitObject.SymbolSprite.Texture;
-            glow.Colour = glow_colours[(int)JudgedObject.HitAction];
+            if (JudgedObject.HitActions == ScrollHitObject.ALL_ACTIONS)
+                glow.Colour = Color4.Orange;
+            else
+                glow.Colour = glow_colours[(int)JudgedObject.HitActions[0]];
         }
 
         protected override void PrepareForUse()
