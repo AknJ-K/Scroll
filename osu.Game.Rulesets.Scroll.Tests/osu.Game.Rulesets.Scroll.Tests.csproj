@@ -15,6 +15,7 @@
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\osu.Game.Rulesets.Scroll\osu.Game.Rulesets.Scroll.csproj"/>
+        <PackageReference Include="ppy.osu.Game.Rulesets.Osu" Version="2026.1204.0" />
     </ItemGroup>
     <PropertyGroup Label="Project">
         <OutputType>WinExe</OutputType>

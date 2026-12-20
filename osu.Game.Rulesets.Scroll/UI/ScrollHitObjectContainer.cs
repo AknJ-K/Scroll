@@ -6,6 +6,7 @@ using osu.Game.Beatmaps;
 using osu.Game.Rulesets.Objects;
 using osu.Game.Rulesets.Objects.Drawables;
 using osu.Game.Rulesets.Scroll.Objects;
+using osu.Game.Rulesets.Scroll.Utils;
 using osu.Game.Rulesets.UI;
 
 namespace osu.Game.Rulesets.Scroll.UI
@@ -47,12 +48,11 @@ namespace osu.Game.Rulesets.Scroll.UI
             foreach (KeyValuePair<HitObjectLifetimeEntry, DrawableHitObject> aliveEntry in AliveEntries)
             {
                 DrawableHitObject value = aliveEntry.Value;
-                var timingPoint = BeatSyncSource.ControlPoints.TimingPointAt(value.HitObject.StartTime);
-                double beat = (value.HitObject.StartTime - timingPoint.Time) / timingPoint.BeatLength;
-                double measure = beat / timingPoint.TimeSignature.Numerator;
+                double currentMeasure = TimingUtils.GetCurrentBarAtTime(BeatSyncSource.ControlPoints, BeatSyncSource.Clock.CurrentTime);
+                double measure = TimingUtils.GetCurrentBarAtTime(BeatSyncSource.ControlPoints, value.HitObject.StartTime);
 
                 value.X = DrawWidth * ((float)measure % 1);
-                value.Y = ScrollPlayfield.LANE_HEIGHT * (int)measure;
+                value.Y = ScrollPlayfield.LANE_HEIGHT * ((int)measure - (int)currentMeasure);
 
                 setComputedLifetime(aliveEntry.Key);
             }

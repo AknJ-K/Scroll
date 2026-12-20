@@ -23,6 +23,7 @@ using osu.Game.Rulesets.Objects.Drawables;
 using osu.Game.Rulesets.Scoring;
 using osu.Game.Rulesets.Scroll.Objects.Drawables;
 using osu.Game.Rulesets.Scroll.Scoring;
+using osu.Game.Rulesets.Scroll.Utils;
 using osu.Game.Rulesets.UI;
 using osu.Game.Rulesets.UI.Scrolling;
 using osuTK;
@@ -39,7 +40,7 @@ namespace osu.Game.Rulesets.Scroll.UI
         private ScrollCharacter character;
 
         private LaneContainer laneContainer = null;
-        private Container<HitExplosion> hitExplosionContainer = null;
+        private HitExplosionContainer hitExplosionContainer = null;
         private HitExplosionPool explosionPool = null;
 
         [Resolved]
@@ -77,7 +78,7 @@ namespace osu.Game.Rulesets.Scroll.UI
                             Children = new Drawable[]
                             {
                                 HitObjectContainer,
-                                hitExplosionContainer = new Container<HitExplosion>
+                                hitExplosionContainer = new HitExplosionContainer
                                 {
                                     RelativeSizeAxes = Axes.Both,
                                     Origin = Anchor.Centre,
@@ -110,10 +111,10 @@ namespace osu.Game.Rulesets.Scroll.UI
         {
             base.Update();
 
-            var timingPoint = BeatSyncSource.ControlPoints.TimingPointAt(BeatSyncSource.Clock.CurrentTime);
-            float barBeat = (float)(BeatSyncSource.Clock.CurrentTime / timingPoint.BeatLength) % timingPoint.TimeSignature.Numerator;
-            float barProgress = barBeat / timingPoint.TimeSignature.Numerator;
-            laneContainer.Y = barProgress * -LANE_HEIGHT;
+            // var timingPoint = BeatSyncSource.ControlPoints.TimingPointAt(BeatSyncSource.Clock.CurrentTime);
+            // float barBeat = (float)(BeatSyncSource.Clock.CurrentTime / timingPoint.BeatLength) % timingPoint.TimeSignature.Numerator;
+            // float barProgress = barBeat / timingPoint.TimeSignature.Numerator;
+            laneContainer.Y = (float)(TimingUtils.GetCurrentBarAtTime(BeatSyncSource.ControlPoints, BeatSyncSource.Clock.CurrentTime) % 1 * -LANE_HEIGHT);
         }
 
         private void addExplosion(DrawableScrollHitObject drawableObject, HitResult result)

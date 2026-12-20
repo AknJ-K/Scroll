@@ -11,6 +11,7 @@ using osu.Framework.Input.Bindings;
 using osu.Framework.Input.Events;
 using osu.Game.Beatmaps.ControlPoints;
 using osu.Game.Graphics.Containers;
+using osu.Game.Rulesets.Scroll.Utils;
 using osuTK;
 
 namespace osu.Game.Rulesets.Scroll.UI
@@ -33,14 +34,16 @@ namespace osu.Game.Rulesets.Scroll.UI
             };
         }
 
+        protected override void Update()
+        {
+            base.Update();
+
+            double bar = TimingUtils.GetCurrentBarAtTime(BeatSyncSource.ControlPoints, BeatSyncSource.Clock.CurrentTime);
+            X = (float)(bar % 1) * Parent.ChildSize.X;
+        }
+
         protected override void OnNewBeat(int beatIndex, TimingControlPoint timingPoint, EffectControlPoint effectPoint, ChannelAmplitudes amplitudes)
         {
-            if (beatIndex % timingPoint.TimeSignature.Numerator == 0)
-            {
-                ClearTransforms();
-                X = 0;
-                this.MoveToX(Parent.ChildSize.X, timingPoint.TimeSignature.Numerator * timingPoint.BeatLength);
-            }
             if (effectPoint.KiaiMode)
             {
                 bool direction = beatIndex % 2 == 1;
