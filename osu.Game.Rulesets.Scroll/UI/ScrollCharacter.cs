@@ -39,7 +39,6 @@ namespace osu.Game.Rulesets.Scroll.UI
             {
                 ClearTransforms();
                 X = 0;
-                Y = (int)(beatIndex / (float)timingPoint.TimeSignature.Numerator) % ScrollPlayfield.LANE_COUNT * ScrollPlayfield.LANE_HEIGHT;
                 this.MoveToX(Parent.ChildSize.X, timingPoint.TimeSignature.Numerator * timingPoint.BeatLength);
             }
             if (effectPoint.KiaiMode)

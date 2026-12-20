@@ -32,22 +32,13 @@ namespace osu.Game.Rulesets.Scroll.UI
         public override bool RemoveWhenNotAlive => true;
         public override bool RemoveCompletedTransforms => false;
 
-        private readonly HitResult result;
-
         private Sprite symbol;
         private Sprite glow;
 
         public DrawableScrollHitObject JudgedObject;
 
         public HitExplosion()
-            : this(HitResult.Great)
         {
-        }
-
-        public HitExplosion(HitResult result)
-        {
-            this.result = result;
-
             Anchor = Anchor.Centre;
             Origin = Anchor.Centre;
 

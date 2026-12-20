@@ -5,14 +5,11 @@ namespace osu.Game.Rulesets.Scroll.UI
 {
     internal partial class HitExplosionPool : DrawablePool<HitExplosion>
     {
-        private readonly HitResult hitResult;
-
-        public HitExplosionPool(HitResult hitResult)
+        public HitExplosionPool()
             : base(15)
         {
-            this.hitResult = hitResult;
         }
 
-        protected override HitExplosion CreateNewDrawable() => new HitExplosion(hitResult);
+        protected override HitExplosion CreateNewDrawable() => new HitExplosion();
     }
 }

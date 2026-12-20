@@ -8,11 +8,13 @@ using System.Linq;
 using osu.Framework.Allocation;
 using osu.Framework.Audio.Track;
 using osu.Framework.Bindables;
+using osu.Framework.Extensions.Color4Extensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
 using osu.Framework.Input.Bindings;
 using osu.Framework.Input.Events;
+using osu.Game.Beatmaps;
 using osu.Game.Beatmaps.ControlPoints;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Containers;
@@ -23,6 +25,7 @@ using osu.Game.Rulesets.Scroll.Objects.Drawables;
 using osu.Game.Rulesets.Scroll.Scoring;
 using osu.Game.Rulesets.UI;
 using osu.Game.Rulesets.UI.Scrolling;
+using osuTK;
 using osuTK.Graphics;
 
 namespace osu.Game.Rulesets.Scroll.UI
@@ -30,57 +33,66 @@ namespace osu.Game.Rulesets.Scroll.UI
     [Cached]
     public partial class ScrollPlayfield : Playfield
     {
-        public const float LANE_HEIGHT = 70;
-        public const int LANE_COUNT = 4;
+        public const float LANE_HEIGHT = 50;
+        public const int LANE_COUNT = 6;
 
         private ScrollCharacter character;
 
+        private LaneContainer laneContainer = null;
         private Container<HitExplosion> hitExplosionContainer = null;
-        private readonly IDictionary<HitResult, HitExplosionPool> explosionPools = new Dictionary<HitResult, HitExplosionPool>();
+        private HitExplosionPool explosionPool = null;
+
+        [Resolved]
+        protected IBeatSyncProvider BeatSyncSource { get; private set; } = null!;
 
         [BackgroundDependencyLoader]
         private void load()
         {
             AddRangeInternal(new Drawable[]
             {
-                new LaneContainer
+                new Container
                 {
-                    RelativeSizeAxes = Axes.X,
-                    AutoSizeAxes = Axes.Y,
+                    RelativeSizeAxes = Axes.Both,
                     Anchor = Anchor.Centre,
                     Origin = Anchor.Centre,
-                    Child = new Container
+
+                    Masking = true,
+                    CornerRadius = 20,
+
+                    Child = laneContainer = new LaneContainer
                     {
-                        RelativeSizeAxes = Axes.X,
-                        AutoSizeAxes = Axes.Y,
-                        Padding = new MarginPadding
+                        RelativeSizeAxes = Axes.Both,
+                        // RelativePositionAxes = Axes.Y,
+                        Child = new Container
                         {
-                            Left = 200,
-                            Right = 200,
-                            Top = LANE_HEIGHT / 2,
-                            Bottom = LANE_HEIGHT / 2
+                            RelativeSizeAxes = Axes.X,
+                            AutoSizeAxes = Axes.Y,
+                            Padding = new MarginPadding
+                            {
+                                Left = LANE_HEIGHT,
+                                Right = LANE_HEIGHT,
+                                Top = LANE_HEIGHT,
+                                Bottom = LANE_HEIGHT
+                            },
+                            Children = new Drawable[]
+                            {
+                                HitObjectContainer,
+                                hitExplosionContainer = new Container<HitExplosion>
+                                {
+                                    RelativeSizeAxes = Axes.Both,
+                                    Origin = Anchor.Centre,
+                                },
+                                character = new ScrollCharacter
+                                {
+                                    Origin = Anchor.Centre,
+                                },
+                            }
                         },
-                        Children = new Drawable[]
-                        {
-                            HitObjectContainer,
-                            hitExplosionContainer = new Container<HitExplosion>
-                            {
-                                RelativeSizeAxes = Axes.Both,
-                                Origin = Anchor.Centre,
-                            },
-                            character = new ScrollCharacter
-                            {
-                                Origin = Anchor.Centre,
-                            },
-                        }
                     },
-                },
+                }
             });
 
-            HitResult[] usableHitResults = Enum.GetValues<HitResult>().Where(new ScrollHitWindows().IsHitResultAllowed).ToArray();
-            foreach (var result in usableHitResults)
-                explosionPools.Add(result, new HitExplosionPool(result));
-            AddRangeInternal(explosionPools.Values);
+            AddInternal(explosionPool = new HitExplosionPool());
         }
 
         protected override void LoadComplete()
@@ -94,9 +106,19 @@ namespace osu.Game.Rulesets.Scroll.UI
             return new ScrollHitObjectContainer();
         }
 
+        protected override void Update()
+        {
+            base.Update();
+
+            var timingPoint = BeatSyncSource.ControlPoints.TimingPointAt(BeatSyncSource.Clock.CurrentTime);
+            float barBeat = (float)(BeatSyncSource.Clock.CurrentTime / timingPoint.BeatLength) % timingPoint.TimeSignature.Numerator;
+            float barProgress = barBeat / timingPoint.TimeSignature.Numerator;
+            laneContainer.Y = barProgress * -LANE_HEIGHT;
+        }
+
         private void addExplosion(DrawableScrollHitObject drawableObject, HitResult result)
         {
-            hitExplosionContainer.Add(explosionPools[result]
+            hitExplosionContainer.Add(explosionPool
                 .Get(explosion => explosion.Apply(drawableObject, character)));
         }
 
@@ -129,7 +151,6 @@ namespace osu.Game.Rulesets.Scroll.UI
                     {
                         RelativeSizeAxes = Axes.X,
                         AutoSizeAxes = Axes.Y,
-                        Colour = colours.BlueLight,
                         Direction = FillDirection.Vertical,
                     },
                     content,
@@ -151,11 +172,10 @@ namespace osu.Game.Rulesets.Scroll.UI
                     {
                         new Box
                         {
-                            Colour = Color4.White,
+                            Colour = Color4.White.Opacity(0.5f),
                             RelativeSizeAxes = Axes.Both,
                             Anchor = Anchor.Centre,
                             Origin = Anchor.Centre,
-                            Height = 0.95f,
                         },
                     };
                 }

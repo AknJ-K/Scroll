@@ -50,8 +50,10 @@ namespace osu.Game.Rulesets.Scroll.UI
                 var timingPoint = BeatSyncSource.ControlPoints.TimingPointAt(value.HitObject.StartTime);
                 double beat = (value.HitObject.StartTime - timingPoint.Time) / timingPoint.BeatLength;
                 double measure = beat / timingPoint.TimeSignature.Numerator;
+
                 value.X = DrawWidth * ((float)measure % 1);
-                value.Y = ScrollPlayfield.LANE_HEIGHT * ((int)measure % ScrollPlayfield.LANE_COUNT);
+                value.Y = ScrollPlayfield.LANE_HEIGHT * (int)measure;
+
                 setComputedLifetime(aliveEntry.Key);
             }
         }
@@ -59,7 +61,8 @@ namespace osu.Game.Rulesets.Scroll.UI
         private void setComputedLifetime(HitObjectLifetimeEntry entry)
         {
             var timingPoint = BeatSyncSource.ControlPoints.TimingPointAt(entry.HitObject.StartTime);
-            entry.LifetimeStart = entry.HitObject.StartTime - timingPoint.BeatLength * timingPoint.TimeSignature.Numerator;
+            entry.LifetimeStart = entry.HitObject.StartTime - (timingPoint.BeatLength * timingPoint.TimeSignature.Numerator * 4);
+            entry.LifetimeEnd = entry.HitObject.GetEndTime() + 2250;
         }
     }
 }

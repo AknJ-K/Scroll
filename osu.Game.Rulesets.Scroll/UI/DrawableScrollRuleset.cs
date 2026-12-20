@@ -26,7 +26,11 @@ namespace osu.Game.Rulesets.Scroll.UI
         {
         }
 
+        protected new ScrollPlayfieldAdjustmentContainer PlayfieldAdjustmentContainer => (ScrollPlayfieldAdjustmentContainer)base.PlayfieldAdjustmentContainer;
+
         protected override Playfield CreatePlayfield() => new ScrollPlayfield();
+
+        public override PlayfieldAdjustmentContainer CreatePlayfieldAdjustmentContainer() => new ScrollPlayfieldAdjustmentContainer();
 
         protected override ReplayInputHandler CreateReplayInputHandler(Replay replay) => new ScrollFramedReplayInputHandler(replay);
 
