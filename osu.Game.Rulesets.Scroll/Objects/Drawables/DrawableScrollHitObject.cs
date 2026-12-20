@@ -93,10 +93,13 @@ namespace osu.Game.Rulesets.Scroll.Objects.Drawables
             {
                 case ArmedState.Idle:
                     validActionPressed = false;
+                    SymbolSprite.Colour = Color4.LightGray;
+                    SymbolSprite.Alpha = 1.0f;
                     break;
 
                 case ArmedState.Hit:
                 case ArmedState.Miss:
+                    SymbolSprite.Colour = Color4.White;
                     SymbolSprite.Alpha = 0.5f;
                     break;
             }

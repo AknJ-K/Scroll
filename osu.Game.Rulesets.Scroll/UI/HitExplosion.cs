@@ -21,7 +21,7 @@ namespace osu.Game.Rulesets.Scroll.UI
     {
         private readonly ColourInfo[] glow_colours =
         [
-            ColourInfo.SingleColour(Colour4.Yellow),
+            ColourInfo.SingleColour(Colour4.LightYellow),
             ColourInfo.SingleColour(Colour4.HotPink),
             ColourInfo.SingleColour(Colour4.MediumPurple),
             ColourInfo.SingleColour(Colour4.SeaGreen),
@@ -65,12 +65,12 @@ namespace osu.Game.Rulesets.Scroll.UI
             {
                 RelativeSizeAxes = Axes.Both,
                 Texture = textures.Get("lighting"),
-                Alpha = 1.5f,
+                Alpha = 2.5f,
                 Blending = BlendingParameters.Additive,
 
                 Anchor = Anchor.Centre,
                 Origin = Anchor.Centre,
-                Scale = new Vector2(2),
+                Scale = new Vector2(1.5f),
             });
         }
 
@@ -81,7 +81,7 @@ namespace osu.Game.Rulesets.Scroll.UI
 
             symbol.Texture = drawableHitObject.SymbolSprite.Texture;
             if (JudgedObject.HitActions == ScrollHitObject.ALL_ACTIONS)
-                glow.Colour = Color4.Orange;
+                glow.Colour = Color4.Gold;
             else
                 glow.Colour = glow_colours[(int)JudgedObject.HitActions[0]];
         }
@@ -104,15 +104,17 @@ namespace osu.Game.Rulesets.Scroll.UI
             ApplyTransformsAt(double.MinValue, true);
             ClearTransforms(true);
 
-            glow.Alpha = 1.5f;
-            glow.FadeTo(1, 250, Easing.InQuad);
+            glow.Alpha = 2;
+            glow.FadeTo(0, 250, Easing.InQuad);
 
             Scale = new Vector2(3, 3);
-            this.ScaleTo(new Vector2(-1, 1), 250, Easing.InQuad)
-                .Then().ScaleTo(new Vector2(1, 1), 250)
-                .Then().ScaleTo(new Vector2(-1, 1), 250)
-                .Then().ScaleTo(new Vector2(1, 1), 250)
-                .Then().FadeOut(500).Expire();
+            this.ScaleTo(new Vector2(1, 1), 200)
+                .Then().ScaleTo(new Vector2(-1, 1), 300)
+                .Then().ScaleTo(new Vector2(1, 1), 300)
+                .Then(1250).FadeOut(250).Expire();
+
+            symbol.Colour = new Color4(2f, 2f, 2f, 2f);
+            symbol.FadeColour(Color4.LightGray, 1000);
         }
     }
 }
