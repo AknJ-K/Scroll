@@ -48,8 +48,8 @@ namespace osu.Game.Rulesets.Scroll.UI
             foreach (KeyValuePair<HitObjectLifetimeEntry, DrawableHitObject> aliveEntry in AliveEntries)
             {
                 DrawableHitObject value = aliveEntry.Value;
-                double currentMeasure = TimingUtils.GetCurrentBarAtTime(BeatSyncSource.ControlPoints, BeatSyncSource.Clock.CurrentTime);
-                double measure = TimingUtils.GetCurrentBarAtTime(BeatSyncSource.ControlPoints, value.HitObject.StartTime);
+                double currentMeasure = TimingUtils.GetCurrentBarAtTime(BeatSyncSource.ControlPoints, BeatSyncSource.Clock.CurrentTime + 1);
+                double measure = TimingUtils.GetCurrentBarAtTime(BeatSyncSource.ControlPoints, value.HitObject.StartTime + 1);
 
                 value.X = DrawWidth * ((float)measure % 1);
                 value.Y = ScrollPlayfield.LANE_HEIGHT * ((int)measure - (int)currentMeasure);

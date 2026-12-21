@@ -33,6 +33,8 @@ namespace osu.Game.Rulesets.Scroll.UI
         public override bool RemoveWhenNotAlive => true;
         public override bool RemoveCompletedTransforms => false;
 
+        public double HitTime;
+
         private Sprite symbol;
         private Sprite glow;
 
@@ -73,7 +75,7 @@ namespace osu.Game.Rulesets.Scroll.UI
 
         public void Apply(ScrollAction[] actions, ScrollCharacter character)
         {
-            Position = character.Position;
+            HitTime = character.Clock.CurrentTime;
 
             if (actions == ScrollHitObject.ALL_ACTIONS)
             {
