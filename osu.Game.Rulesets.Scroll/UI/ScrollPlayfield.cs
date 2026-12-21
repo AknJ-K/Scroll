@@ -21,6 +21,7 @@ using osu.Game.Graphics.Containers;
 using osu.Game.Rulesets.Judgements;
 using osu.Game.Rulesets.Objects.Drawables;
 using osu.Game.Rulesets.Scoring;
+using osu.Game.Rulesets.Scroll.Objects;
 using osu.Game.Rulesets.Scroll.Objects.Drawables;
 using osu.Game.Rulesets.Scroll.Scoring;
 using osu.Game.Rulesets.Scroll.Utils;
@@ -32,7 +33,7 @@ using osuTK.Graphics;
 namespace osu.Game.Rulesets.Scroll.UI
 {
     [Cached]
-    public partial class ScrollPlayfield : Playfield
+    public partial class ScrollPlayfield : Playfield, IKeyBindingHandler<ScrollAction>
     {
         public const float LANE_HEIGHT = 50;
         public const int LANE_COUNT = 6;
@@ -117,16 +118,26 @@ namespace osu.Game.Rulesets.Scroll.UI
             laneContainer.Y = (float)(TimingUtils.GetCurrentBarAtTime(BeatSyncSource.ControlPoints, BeatSyncSource.Clock.CurrentTime) % 1 * -LANE_HEIGHT);
         }
 
-        private void addExplosion(DrawableScrollHitObject drawableObject, HitResult result)
+        private void addExplosion(ScrollAction[] actions)
         {
             hitExplosionContainer.Add(explosionPool
-                .Get(explosion => explosion.Apply(drawableObject, character)));
+                .Get(explosion => explosion.Apply(actions, character)));
         }
 
         internal void OnNewResult(DrawableHitObject judgedObject, JudgementResult result)
         {
-            if (judgedObject is DrawableScrollHitObject scrollHitObject)
-                addExplosion(scrollHitObject, result.Type);
+            if (result.IsHit && judgedObject is DrawableHit scrollHitObject)
+                addExplosion(scrollHitObject.HitActions);
+        }
+
+        public bool OnPressed(KeyBindingPressEvent<ScrollAction> e)
+        {
+            addExplosion(new ScrollAction[] { e.Action });
+            return false;
+        }
+
+        public void OnReleased(KeyBindingReleaseEvent<ScrollAction> e)
+        {
         }
 
         private partial class LaneContainer : BeatSyncedContainer

@@ -24,7 +24,12 @@ namespace osu.Game.Rulesets.Scroll.Replays
 
             foreach (ScrollHitObject hitObject in Beatmap.HitObjects)
             {
-                addFrame(hitObject.StartTime, hitObject.Actions[0]);
+                switch (hitObject)
+                {
+                    case Hit hit:
+                        addFrame(hitObject.StartTime, hit.Actions[0]);
+                        break;
+                }
             }
         }
 

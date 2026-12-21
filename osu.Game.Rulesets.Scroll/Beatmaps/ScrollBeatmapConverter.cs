@@ -37,7 +37,7 @@ namespace osu.Game.Rulesets.Scroll.Beatmaps
 
         protected override IEnumerable<ScrollHitObject> ConvertHitObject(HitObject original, IBeatmap beatmap, CancellationToken cancellationToken)
         {
-            yield return new ScrollHitObject
+            yield return new Hit
             {
                 Samples = original.Samples,
                 StartTime = original.StartTime,

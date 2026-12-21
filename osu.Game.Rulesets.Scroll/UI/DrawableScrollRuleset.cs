@@ -34,7 +34,14 @@ namespace osu.Game.Rulesets.Scroll.UI
 
         protected override ReplayInputHandler CreateReplayInputHandler(Replay replay) => new ScrollFramedReplayInputHandler(replay);
 
-        public override DrawableHitObject<ScrollHitObject> CreateDrawableRepresentation(ScrollHitObject h) => new DrawableScrollHitObject(h);
+        public override DrawableHitObject<ScrollHitObject> CreateDrawableRepresentation(ScrollHitObject h)
+        {
+            switch (h)
+            {
+                default:
+                    return new DrawableHit((Hit)h);
+            }
+        }
 
         protected override PassThroughInputManager CreateInputManager() => new ScrollInputManager(Ruleset?.RulesetInfo);
     }

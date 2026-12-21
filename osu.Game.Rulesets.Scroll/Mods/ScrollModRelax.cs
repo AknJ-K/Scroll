@@ -14,7 +14,7 @@ namespace osu.Game.Rulesets.Scroll.Mods
         // TODO: apply to DRAWABLE hit object so that this isnt a conversion mod in spirit yk yk
         public void ApplyToHitObject(HitObject ho)
         {
-            if (ho is ScrollHitObject scrollHitObject)
+            if (ho is Hit scrollHitObject)
                 scrollHitObject.Actions = ScrollHitObject.ALL_ACTIONS;
         }
     }

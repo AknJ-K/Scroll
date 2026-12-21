@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using osu.Framework.Allocation;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Colour;
@@ -35,7 +36,8 @@ namespace osu.Game.Rulesets.Scroll.UI
         private Sprite symbol;
         private Sprite glow;
 
-        public DrawableScrollHitObject JudgedObject;
+        private Texture[] textures;
+        private Texture specialTexture;
 
         public HitExplosion()
         {
@@ -48,9 +50,13 @@ namespace osu.Game.Rulesets.Scroll.UI
         [BackgroundDependencyLoader]
         private void load(TextureStore textures)
         {
+            this.textures = Enum.GetValues<ScrollAction>().Select(
+                action => textures.Get($"Symbols/Symbol{(int)action}")).ToArray();
+
             AddInternal(symbol = new Sprite
             {
                 RelativeSizeAxes = Axes.Both,
+                Texture = specialTexture = textures.Get("Symbols/Symbol")
             });
             AddInternal(glow = new Sprite
             {
@@ -65,16 +71,20 @@ namespace osu.Game.Rulesets.Scroll.UI
             });
         }
 
-        public void Apply(DrawableScrollHitObject drawableHitObject, ScrollCharacter character)
+        public void Apply(ScrollAction[] actions, ScrollCharacter character)
         {
-            JudgedObject = drawableHitObject;
             Position = character.Position;
 
-            symbol.Texture = drawableHitObject.SymbolSprite.Texture;
-            if (JudgedObject.HitActions == ScrollHitObject.ALL_ACTIONS)
+            if (actions == ScrollHitObject.ALL_ACTIONS)
+            {
                 glow.Colour = Color4.Gold;
+                symbol.Texture = specialTexture;
+            }
             else
-                glow.Colour = glow_colours[(int)JudgedObject.HitActions[0]];
+            {
+                glow.Colour = glow_colours[(int)actions[0]];
+                symbol.Texture = textures[(int)actions[0]];
+            }
         }
 
         protected override void PrepareForUse()
@@ -85,12 +95,7 @@ namespace osu.Game.Rulesets.Scroll.UI
 
         private void runAnimation()
         {
-            if (JudgedObject?.Result == null)
-                return;
-
-            double resultTime = JudgedObject.Result.TimeAbsolute;
-
-            LifetimeStart = resultTime;
+            LifetimeStart = Clock.CurrentTime;
 
             ApplyTransformsAt(double.MinValue, true);
             ClearTransforms(true);
