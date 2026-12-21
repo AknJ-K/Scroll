@@ -39,7 +39,7 @@ namespace osu.Game.Rulesets.Scroll.UI
             base.Update();
 
             double bar = TimingUtils.GetCurrentBarAtTime(BeatSyncSource.ControlPoints, BeatSyncSource.Clock.CurrentTime);
-            X = (float)(bar % 1) * Parent.ChildSize.X;
+            X = (float)MathUtils.Modulo(bar, 1) * Parent.ChildSize.X;
         }
 
         protected override void OnNewBeat(int beatIndex, TimingControlPoint timingPoint, EffectControlPoint effectPoint, ChannelAmplitudes amplitudes)

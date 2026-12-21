@@ -25,11 +25,11 @@ namespace osu.Game.Rulesets.Scroll.Tests.Utils
                 BeatLength = 1000,
             });
 
-            // Assert.Negative(TimingUtils.GetCurrentBeatAtTime(controlPoints, -50));
+            Assert.Negative(TimingUtils.GetCurrentBeatAtTime(controlPoints, -50));
             Assert.AreEqual(0, TimingUtils.GetCurrentBeatAtTime(controlPoints, 50), delta);
             Assert.AreEqual(2, TimingUtils.GetCurrentBeatAtTime(controlPoints, 2050), delta);
             Assert.AreEqual(4, TimingUtils.GetCurrentBeatAtTime(controlPoints, 4050), delta);
-            // Assert.AreEqual(5, TimingUtils.GetCurrentBeatAtTime(controlPoints, 5550), delta);
+            Assert.AreEqual(5, TimingUtils.GetCurrentBeatAtTime(controlPoints, 5550), delta);
             Assert.AreEqual(6, TimingUtils.GetCurrentBeatAtTime(controlPoints, 7050), delta);
         }
     }

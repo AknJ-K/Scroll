@@ -112,10 +112,7 @@ namespace osu.Game.Rulesets.Scroll.UI
         {
             base.Update();
 
-            // var timingPoint = BeatSyncSource.ControlPoints.TimingPointAt(BeatSyncSource.Clock.CurrentTime);
-            // float barBeat = (float)(BeatSyncSource.Clock.CurrentTime / timingPoint.BeatLength) % timingPoint.TimeSignature.Numerator;
-            // float barProgress = barBeat / timingPoint.TimeSignature.Numerator;
-            laneContainer.Y = (float)(TimingUtils.GetCurrentBarAtTime(BeatSyncSource.ControlPoints, BeatSyncSource.Clock.CurrentTime) % 1 * -LANE_HEIGHT);
+            laneContainer.Y = (float)(MathUtils.Modulo(TimingUtils.GetCurrentBarAtTime(BeatSyncSource.ControlPoints, BeatSyncSource.Clock.CurrentTime + 1), 1) * -LANE_HEIGHT);
         }
 
         private void addExplosion(ScrollAction[] actions)

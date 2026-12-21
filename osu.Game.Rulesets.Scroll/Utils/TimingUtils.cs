@@ -36,6 +36,9 @@ namespace osu.Game.Rulesets.Scroll.Utils
             var firstPoint = timingPoints.FirstOrDefault(TimingControlPoint.DEFAULT);
             remainingTime -= firstPoint.Time;
 
+            if (time < firstPoint.Time)
+                accumulation -= 1;
+
             TimingControlPoint lastPoint = firstPoint;
             foreach (var timingPoint in timingPoints)
             {

@@ -51,7 +51,7 @@ namespace osu.Game.Rulesets.Scroll.UI
                 double currentMeasure = TimingUtils.GetCurrentBarAtTime(BeatSyncSource.ControlPoints, BeatSyncSource.Clock.CurrentTime + 1);
                 double measure = TimingUtils.GetCurrentBarAtTime(BeatSyncSource.ControlPoints, value.HitObject.StartTime + 1);
 
-                value.X = DrawWidth * ((float)measure % 1);
+                value.X = DrawWidth * (float)MathUtils.Modulo(measure, 1);
                 value.Y = ScrollPlayfield.LANE_HEIGHT * ((int)measure - (int)currentMeasure);
 
                 setComputedLifetime(aliveEntry.Key);
