@@ -33,9 +33,23 @@ namespace osu.Game.Rulesets.Scroll
         {
             switch (type)
             {
+                case ModType.DifficultyReduction:
+                    return new Mod[]
+                    {
+                        new ScrollModNoFail(),
+                        new MultiMod(new ScrollModHalfTime(), new ScrollModDaycore()),
+                    };
+
+                case ModType.DifficultyIncrease:
+                    return new Mod[]
+                    {
+                        new MultiMod(new ScrollModSuddenDeath(), new ScrollModPerfect()),
+                        new MultiMod(new ScrollModDoubleTime(), new ScrollModNightcore()),
+                    };
+
                 case ModType.Automation:
                     return new Mod[] {
-                        new ScrollModAutoplay(),
+                        new MultiMod(new ScrollModAutoplay(), new ScrollModCinema()),
                         new ScrollModRelax(),
                     };
 
@@ -43,6 +57,8 @@ namespace osu.Game.Rulesets.Scroll
                     return Array.Empty<Mod>();
             }
         }
+
+        public override ScoreMultiplierCalculator CreateScoreMultiplierCalculator(ScoreMultiplierContext context) => new ScrollScoreMultiplierCalculator(context);
 
         public override string ShortName => "scroll";
 
