@@ -38,6 +38,8 @@ namespace osu.Game.Rulesets.Scroll.UI
         public const float LANE_HEIGHT = 50;
         public const int LANE_COUNT = 6;
 
+        public const double CLOCK_POSITION_OFFSET = 1;
+
         private ScrollCharacter character;
 
         private LaneContainer laneContainer = null;
@@ -112,7 +114,7 @@ namespace osu.Game.Rulesets.Scroll.UI
         {
             base.Update();
 
-            laneContainer.Y = (float)(MathUtils.Modulo(TimingUtils.GetCurrentBarAtTime(BeatSyncSource.ControlPoints, BeatSyncSource.Clock.CurrentTime + 1), 1) * -LANE_HEIGHT);
+            laneContainer.Y = (float)(MathUtils.Modulo(TimingUtils.GetCurrentBarAtTime(BeatSyncSource.ControlPoints, BeatSyncSource.Clock.CurrentTime + CLOCK_POSITION_OFFSET), 1) * -LANE_HEIGHT);
         }
 
         private void addExplosion(ScrollAction[] actions)

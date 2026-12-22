@@ -16,8 +16,8 @@ namespace osu.Game.Rulesets.Scroll.UI
 
             foreach (var child in AliveChildren)
             {
-                double currentMeasure = TimingUtils.GetCurrentBarAtTime(BeatSyncSource.ControlPoints, BeatSyncSource.Clock.CurrentTime + 1);
-                double measure = TimingUtils.GetCurrentBarAtTime(BeatSyncSource.ControlPoints, child.HitTime + 1);
+                double currentMeasure = TimingUtils.GetCurrentBarAtTime(BeatSyncSource.ControlPoints, BeatSyncSource.Clock.CurrentTime + ScrollPlayfield.CLOCK_POSITION_OFFSET);
+                double measure = TimingUtils.GetCurrentBarAtTime(BeatSyncSource.ControlPoints, child.HitTime + ScrollPlayfield.CLOCK_POSITION_OFFSET);
 
                 child.X = DrawWidth * (float)MathUtils.Modulo(measure, 1);
                 child.Y = ScrollPlayfield.LANE_HEIGHT * ((int)measure - (int)currentMeasure);

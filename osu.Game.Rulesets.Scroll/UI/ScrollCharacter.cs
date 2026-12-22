@@ -38,7 +38,7 @@ namespace osu.Game.Rulesets.Scroll.UI
         {
             base.Update();
 
-            double bar = TimingUtils.GetCurrentBarAtTime(BeatSyncSource.ControlPoints, BeatSyncSource.Clock.CurrentTime);
+            double bar = TimingUtils.GetCurrentBarAtTime(BeatSyncSource.ControlPoints, BeatSyncSource.Clock.CurrentTime + ScrollPlayfield.CLOCK_POSITION_OFFSET);
             X = (float)MathUtils.Modulo(bar, 1) * Parent.ChildSize.X;
         }
 
