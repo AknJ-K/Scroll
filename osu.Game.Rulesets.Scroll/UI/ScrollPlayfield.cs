@@ -66,11 +66,12 @@ namespace osu.Game.Rulesets.Scroll.UI
                     Child = laneContainer = new LaneContainer
                     {
                         RelativeSizeAxes = Axes.Both,
-                        // RelativePositionAxes = Axes.Y,
                         Child = new Container
                         {
                             RelativeSizeAxes = Axes.X,
                             AutoSizeAxes = Axes.Y,
+                            Anchor = Anchor.Centre,
+                            Origin = Anchor.Centre,
                             Padding = new MarginPadding
                             {
                                 Left = LANE_HEIGHT,
@@ -114,7 +115,8 @@ namespace osu.Game.Rulesets.Scroll.UI
         {
             base.Update();
 
-            laneContainer.Y = (float)(MathUtils.Modulo(TimingUtils.GetCurrentBarAtTime(BeatSyncSource.ControlPoints, BeatSyncSource.Clock.CurrentTime + CLOCK_POSITION_OFFSET), 1) * -LANE_HEIGHT);
+            double measure = TimingUtils.GetCurrentBarAtTime(BeatSyncSource.ControlPoints, BeatSyncSource.Clock.CurrentTime + CLOCK_POSITION_OFFSET);
+            laneContainer.Y = (float)(MathUtils.Modulo(measure, 1) * -LANE_HEIGHT);
         }
 
         private void addExplosion(ScrollAction[] actions)

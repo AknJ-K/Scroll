@@ -62,7 +62,7 @@ namespace osu.Game.Rulesets.Scroll.UI
         {
             var timingPoint = BeatSyncSource.ControlPoints.TimingPointAt(entry.HitObject.StartTime);
             entry.LifetimeStart = entry.HitObject.StartTime - (timingPoint.BeatLength * timingPoint.TimeSignature.Numerator * 4);
-            entry.LifetimeEnd = entry.HitObject.GetEndTime() + 2250;
+            entry.LifetimeEnd = entry.HitObject.GetEndTime() + 3000;
         }
     }
 }
