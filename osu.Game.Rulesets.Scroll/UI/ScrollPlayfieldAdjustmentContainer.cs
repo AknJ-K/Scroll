@@ -25,15 +25,15 @@ namespace osu.Game.Rulesets.UI.Scrolling
         {
             base.Update();
 
-            const float base_relative_height = BASE_HEIGHT / 300;
+            const float base_relative_height = BASE_HEIGHT / 240;
 
             float relativeHeight = base_relative_height;
 
             float currentAspect = Parent!.ChildSize.X / Parent!.ChildSize.Y;
             relativeHeight *= currentAspect / ASPECT;
 
-            // relativeHeight = Math.Min(relativeHeight, 1f / 3f);
-            Scale = new Vector2(Parent!.ChildSize.Y / 300f * (relativeHeight / base_relative_height));
+            relativeHeight = Math.Min(relativeHeight, 0.8f);
+            Scale = new Vector2(Parent!.ChildSize.Y / 240f * (relativeHeight / base_relative_height));
         }
     }
 }
