@@ -38,6 +38,9 @@ namespace osu.Game.Rulesets.Scroll.UI
         {
             switch (h)
             {
+                case Freestyle freestyle:
+                    return new DrawableFreestyle(freestyle);
+
                 default:
                     return new DrawableHit((Hit)h);
             }

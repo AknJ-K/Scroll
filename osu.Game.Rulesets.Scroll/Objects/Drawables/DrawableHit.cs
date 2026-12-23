@@ -16,7 +16,7 @@ using osuTK.Graphics;
 
 namespace osu.Game.Rulesets.Scroll.Objects.Drawables
 {
-    public partial class DrawableHit : DrawableScrollHitObject, IKeyBindingHandler<ScrollAction>
+    public partial class DrawableHit : DrawableScrollHitObject
     {
         public ScrollAction[] HitActions { get; internal set; }
 
@@ -69,7 +69,7 @@ namespace osu.Game.Rulesets.Scroll.Objects.Drawables
                 ApplyResult(result);
         }
 
-        public bool OnPressed(KeyBindingPressEvent<ScrollAction> e)
+        public override bool OnPressed(KeyBindingPressEvent<ScrollAction> e)
         {
             if (Judged)
                 return false;
@@ -82,10 +82,6 @@ namespace osu.Game.Rulesets.Scroll.Objects.Drawables
                 PressedAction = null;
 
             return result;
-        }
-
-        public void OnReleased(KeyBindingReleaseEvent<ScrollAction> e)
-        {
         }
 
         protected override void UpdateHitStateTransforms(ArmedState state)

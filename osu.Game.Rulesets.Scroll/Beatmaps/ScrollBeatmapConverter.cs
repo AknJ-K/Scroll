@@ -37,18 +37,47 @@ namespace osu.Game.Rulesets.Scroll.Beatmaps
 
         protected override IEnumerable<ScrollHitObject> ConvertHitObject(HitObject original, IBeatmap beatmap, CancellationToken cancellationToken)
         {
-            yield return new Hit
+            switch (original)
             {
-                Samples = original.Samples,
-                StartTime = original.StartTime,
-                Actions = new ScrollAction[] { getAction(original) },
-            };
+                case IHasPath:
+                    // TODO: proper handling of sliders
+                    yield return new Hit
+                    {
+                        Samples = original.Samples,
+                        StartTime = original.StartTime,
+                        Actions = new ScrollAction[] { getAction(original) },
+                    };
+                    // yield return new Hit
+                    // {
+                    //     Samples = original.Samples,
+                    //     StartTime = pathData.EndTime,
+                    //     Actions = new ScrollAction[] { getAction(original) },
+                    // };
+                    break;
+
+                case IHasDuration endTimeData:
+                    yield return new Freestyle
+                    {
+                        StartTime = original.StartTime,
+                        Samples = original.Samples,
+                        Duration = endTimeData.Duration,
+                        RequiredHits = (int)Math.Max(1, endTimeData.Duration / 1000)
+                    };
+                    break;
+
+                default:
+                    yield return new Hit
+                    {
+                        Samples = original.Samples,
+                        StartTime = original.StartTime,
+                        Actions = new ScrollAction[] { getAction(original) },
+                    };
+                    break;
+            }
         }
 
         private ScrollAction getAction(HitObject hitObject)
         {
-            // (ScrollAction)(int)Math.Clamp(
-            // (getUsablePosition(hitObject) - minPosition) / (maxPosition - minPosition) * 6, 0, 5)
             float position = (getUsablePosition(hitObject) - minPosition) / (maxPosition - minPosition);
             if (position < 0.075f)
                 return ScrollAction.Left;
