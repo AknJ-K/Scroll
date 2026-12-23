@@ -1,11 +1,18 @@
 
 using System.Linq;
 using JetBrains.Annotations;
+using OpenTabletDriver.Native.Windows;
+using osu.Framework.Allocation;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
+using osu.Framework.Graphics.Shapes;
+using osu.Framework.Graphics.Sprites;
+using osu.Framework.Graphics.Textures;
 using osu.Framework.Input.Events;
 using osu.Game.Rulesets.Objects;
 using osu.Game.Rulesets.Objects.Drawables;
+using osu.Game.Rulesets.Scroll.UI;
+using osuTK;
 
 namespace osu.Game.Rulesets.Scroll.Objects.Drawables
 {
@@ -23,6 +30,11 @@ namespace osu.Game.Rulesets.Scroll.Objects.Drawables
         public DrawableFreestyle([CanBeNull] Freestyle hitObject)
             : base(hitObject)
         {
+            Size = new Vector2(40);
+
+            Origin = Anchor.Centre;
+            Y = 0;
+
             AddInternal(ticks = new Container<DrawableFreestyleTick> { RelativeSizeAxes = Axes.Both });
         }
 
@@ -36,6 +48,12 @@ namespace osu.Game.Rulesets.Scroll.Objects.Drawables
                     ticks.Add(tick);
                     break;
             }
+        }
+
+        protected override void ClearNestedHitObjects()
+        {
+            base.ClearNestedHitObjects();
+            ticks.Clear(false);
         }
 
         protected override DrawableHitObject CreateNestedHitObject(HitObject hitObject)

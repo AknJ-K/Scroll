@@ -49,17 +49,22 @@ namespace osu.Game.Rulesets.Scroll.UI
             foreach (KeyValuePair<HitObjectLifetimeEntry, DrawableHitObject> aliveEntry in AliveEntries)
             {
                 DrawableHitObject value = aliveEntry.Value;
-                double currentMeasure = TimingUtils.GetCurrentBarAtTime(BeatSyncSource.ControlPoints, BeatSyncSource.Clock.CurrentTime + ScrollPlayfield.CLOCK_POSITION_OFFSET);
-                double measure = TimingUtils.GetCurrentBarAtTime(BeatSyncSource.ControlPoints, value.HitObject.StartTime + ScrollPlayfield.CLOCK_POSITION_OFFSET);
-                double measurePosition = MathUtils.Modulo(measure, 1);
 
-                if (value is DrawableScrollHitObject drawableScrollHitObject)
-                    drawableScrollHitObject.MeasurePosition = measurePosition;
-                value.X = DrawWidth * (float)measurePosition;
-                value.Y = ScrollPlayfield.LANE_HEIGHT * ((int)measure - (int)currentMeasure);
-
+                setPosition(value);
                 setComputedLifetime(aliveEntry.Key);
             }
+        }
+
+        private void setPosition(DrawableHitObject drawable)
+        {
+            double currentMeasure = TimingUtils.GetCurrentBarAtTime(BeatSyncSource.ControlPoints, BeatSyncSource.Clock.CurrentTime + ScrollPlayfield.CLOCK_POSITION_OFFSET);
+            double measure = TimingUtils.GetCurrentBarAtTime(BeatSyncSource.ControlPoints, drawable.HitObject.StartTime + ScrollPlayfield.CLOCK_POSITION_OFFSET);
+            double measurePosition = MathUtils.Modulo(measure, 1);
+
+            if (drawable is DrawableScrollHitObject drawableScrollHitObject)
+                drawableScrollHitObject.MeasurePosition = measurePosition;
+            drawable.X = DrawWidth * (float)measurePosition;
+           drawable.Y = ScrollPlayfield.LANE_HEIGHT * ((int)measure - (int)currentMeasure);
         }
 
         private void setComputedLifetime(HitObjectLifetimeEntry entry)
