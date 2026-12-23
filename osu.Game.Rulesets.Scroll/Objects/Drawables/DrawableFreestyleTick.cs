@@ -5,6 +5,7 @@ using osu.Framework.Graphics.Sprites;
 using osu.Framework.Graphics.Textures;
 using osu.Game.Rulesets.Objects.Drawables;
 using osu.Game.Rulesets.Scroll.UI;
+using osuTK;
 using osuTK.Graphics;
 
 namespace osu.Game.Rulesets.Scroll.Objects.Drawables
@@ -31,10 +32,19 @@ namespace osu.Game.Rulesets.Scroll.Objects.Drawables
         [BackgroundDependencyLoader]
         private void load(ScrollPlayfield playfield, TextureStore textures)
         {
+            var color = Color4.FromHsv(
+                new Vector4(
+                    (float)HitObject.FreestylePosition,
+                    0.1f,
+                    0.8f,
+                    1
+                )
+            );
             AddInternal(SymbolSprite = new Sprite
             {
                 RelativeSizeAxes = Axes.Both,
-                Texture = textures.Get("Symbols/Symbol"),
+                Texture = textures.Get("Symbols/FreestyleSymbol"),
+                Colour = color,
             });
         }
 
@@ -58,7 +68,6 @@ namespace osu.Game.Rulesets.Scroll.Objects.Drawables
             {
                 case ArmedState.Idle:
                     PressedAction = null;
-                    SymbolSprite.Colour = Color4.LightGray;
                     SymbolSprite.Alpha = 1.0f;
                     break;
 

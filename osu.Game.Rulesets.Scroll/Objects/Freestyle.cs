@@ -24,11 +24,13 @@ namespace osu.Game.Rulesets.Scroll.Objects
             double maxI = Math.Max(1, RequiredHits - 1);
             for (int i = 0; i < RequiredHits; i++)
             {
+                double progress = i / maxI;
                 cancellationToken.ThrowIfCancellationRequested();
                 AddNested(new FreestyleTick
                 {
-                    StartTime = StartTime + Duration * (i / maxI),
+                    StartTime = StartTime + Duration * progress,
                     Samples = Samples,
+                    FreestylePosition = progress,
                 });
             }
         }
