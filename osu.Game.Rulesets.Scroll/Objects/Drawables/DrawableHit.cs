@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
@@ -19,7 +20,7 @@ namespace osu.Game.Rulesets.Scroll.Objects.Drawables
     {
         public ScrollAction[] HitActions { get; internal set; }
 
-        private bool validActionPressed;
+        public ScrollAction? PressedAction = null;
 
         public Sprite SymbolSprite;
 
@@ -62,7 +63,7 @@ namespace osu.Game.Rulesets.Scroll.Objects.Drawables
             if (result == Rulesets.Scoring.HitResult.None)
                 return;
 
-            if (!validActionPressed)
+            if (PressedAction is null || !HitActions.Contains(PressedAction.Value))
                 ApplyMinResult();
             else
                 ApplyResult(result);
@@ -73,9 +74,12 @@ namespace osu.Game.Rulesets.Scroll.Objects.Drawables
             if (Judged)
                 return false;
 
-            validActionPressed = HitActions.Contains(e.Action);
+            PressedAction = e.Action;
 
             bool result = UpdateResult(true);
+
+            if (!result)
+                PressedAction = null;
 
             return result;
         }
@@ -89,7 +93,7 @@ namespace osu.Game.Rulesets.Scroll.Objects.Drawables
             switch (state)
             {
                 case ArmedState.Idle:
-                    validActionPressed = false;
+                    PressedAction = null;
                     SymbolSprite.Colour = Color4.LightGray;
                     SymbolSprite.Alpha = 1.0f;
                     break;

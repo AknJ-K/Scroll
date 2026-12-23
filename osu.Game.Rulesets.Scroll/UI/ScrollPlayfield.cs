@@ -41,6 +41,7 @@ namespace osu.Game.Rulesets.Scroll.UI
         public const double CLOCK_POSITION_OFFSET = 1;
 
         private ScrollCharacter character;
+        private GameplaySampleTriggerSource sampleTriggerSource;
 
         private LaneContainer laneContainer = null;
         private HitExplosionContainer hitExplosionContainer = null;
@@ -87,6 +88,7 @@ namespace osu.Game.Rulesets.Scroll.UI
                                     RelativeSizeAxes = Axes.Both,
                                     Origin = Anchor.Centre,
                                 },
+                                sampleTriggerSource = new GameplaySampleTriggerSource(HitObjectContainer),
                                 character = new ScrollCharacter
                                 {
                                     Origin = Anchor.Centre,
@@ -119,21 +121,27 @@ namespace osu.Game.Rulesets.Scroll.UI
             laneContainer.Y = (float)(MathUtils.Modulo(measure, 1) * -LANE_HEIGHT);
         }
 
-        private void addExplosion(ScrollAction[] actions)
+        private void addExplosion(ScrollAction[] actions, bool incorrect = false)
         {
             hitExplosionContainer.Add(explosionPool
-                .Get(explosion => explosion.Apply(actions, character)));
+                .Get(explosion => explosion.Apply(actions, character, incorrect)));
         }
 
         internal void OnNewResult(DrawableHitObject judgedObject, JudgementResult result)
         {
-            if (result.IsHit && judgedObject is DrawableHit scrollHitObject)
-                addExplosion(scrollHitObject.HitActions);
+            if (judgedObject is DrawableHit scrollHitObject)
+            {
+                if (result.IsHit)
+                    addExplosion(scrollHitObject.HitActions);
+                else if (scrollHitObject.PressedAction.HasValue && !scrollHitObject.HitActions.Contains(scrollHitObject.PressedAction.Value))
+                    addExplosion(new ScrollAction[] { scrollHitObject.PressedAction.Value }, true);
+            }
         }
 
         public bool OnPressed(KeyBindingPressEvent<ScrollAction> e)
         {
-            addExplosion(new ScrollAction[] { e.Action });
+            addExplosion(new ScrollAction[] { e.Action }, true);
+            sampleTriggerSource.Play();
             return false;
         }
 
