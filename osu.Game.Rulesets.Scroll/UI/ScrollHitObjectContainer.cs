@@ -5,6 +5,7 @@ using osu.Framework.Layout;
 using osu.Game.Beatmaps;
 using osu.Game.Rulesets.Objects;
 using osu.Game.Rulesets.Objects.Drawables;
+using osu.Game.Rulesets.Objects.Types;
 using osu.Game.Rulesets.Scroll.Objects;
 using osu.Game.Rulesets.Scroll.Objects.Drawables;
 using osu.Game.Rulesets.Scroll.Utils;
@@ -51,11 +52,18 @@ namespace osu.Game.Rulesets.Scroll.UI
                 DrawableHitObject value = aliveEntry.Value;
 
                 setPosition(value);
+                if (value is DrawableFreestyle)
+                {
+                    foreach (var nested in value.NestedHitObjects)
+                    {
+                        setPosition(nested, true, value);
+                    }
+                }
                 setComputedLifetime(aliveEntry.Key);
             }
         }
 
-        private void setPosition(DrawableHitObject drawable)
+        private void setPosition(DrawableHitObject drawable, bool isNested = false, DrawableHitObject parent = null)
         {
             double currentMeasure = TimingUtils.GetCurrentBarAtTime(BeatSyncSource.ControlPoints, BeatSyncSource.Clock.CurrentTime + ScrollPlayfield.CLOCK_POSITION_OFFSET);
             double measure = TimingUtils.GetCurrentBarAtTime(BeatSyncSource.ControlPoints, drawable.HitObject.StartTime + ScrollPlayfield.CLOCK_POSITION_OFFSET);
@@ -64,7 +72,15 @@ namespace osu.Game.Rulesets.Scroll.UI
             if (drawable is DrawableScrollHitObject drawableScrollHitObject)
                 drawableScrollHitObject.MeasurePosition = measurePosition;
             drawable.X = DrawWidth * (float)measurePosition;
-           drawable.Y = ScrollPlayfield.LANE_HEIGHT * ((int)measure - (int)currentMeasure);
+            if (isNested)
+            {
+                double parentMeasure = TimingUtils.GetCurrentBarAtTime(BeatSyncSource.ControlPoints, parent.HitObject.StartTime + ScrollPlayfield.CLOCK_POSITION_OFFSET);
+                drawable.Y = ScrollPlayfield.LANE_HEIGHT * ((int)measure - (int)parentMeasure);
+            }
+            else
+            {
+                drawable.Y = ScrollPlayfield.LANE_HEIGHT * ((int)measure - (int)currentMeasure);
+            }
         }
 
         private void setComputedLifetime(HitObjectLifetimeEntry entry)

@@ -3,13 +3,19 @@ using osu.Framework.Allocation;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Sprites;
 using osu.Framework.Graphics.Textures;
+using osu.Game.Rulesets.Objects.Drawables;
 using osu.Game.Rulesets.Scroll.UI;
+using osuTK.Graphics;
 
 namespace osu.Game.Rulesets.Scroll.Objects.Drawables
 {
     public partial class DrawableFreestyleTick : DrawableScrollHitObject<FreestyleTick>
     {
         public override bool DisplayResult => false;
+
+        public ScrollAction? PressedAction = null;
+
+        public Sprite SymbolSprite;
 
         public DrawableFreestyleTick()
             : this(null)
@@ -19,21 +25,22 @@ namespace osu.Game.Rulesets.Scroll.Objects.Drawables
         public DrawableFreestyleTick([CanBeNull] FreestyleTick hitObject)
             : base(hitObject)
         {
+            RelativeSizeAxes = Axes.Both;
         }
 
         [BackgroundDependencyLoader]
         private void load(ScrollPlayfield playfield, TextureStore textures)
         {
-            AddInternal(new Sprite
+            AddInternal(SymbolSprite = new Sprite
             {
                 RelativeSizeAxes = Axes.Both,
                 Texture = textures.Get("Symbols/Symbol"),
             });
         }
 
-        public void TriggerResult(bool hit)
+        public void TriggerResult(bool hit, ScrollAction? pressedAction = null)
         {
-            HitObject.StartTime = Time.Current;
+            PressedAction = pressedAction;
 
             if (hit)
                 ApplyMaxResult();
@@ -43,6 +50,23 @@ namespace osu.Game.Rulesets.Scroll.Objects.Drawables
 
         protected override void CheckForResult(bool userTriggered, double timeOffset)
         {
+        }
+
+        protected override void UpdateHitStateTransforms(ArmedState state)
+        {
+            switch (state)
+            {
+                case ArmedState.Idle:
+                    PressedAction = null;
+                    SymbolSprite.Colour = Color4.LightGray;
+                    SymbolSprite.Alpha = 1.0f;
+                    break;
+
+                case ArmedState.Hit:
+                case ArmedState.Miss:
+                    SymbolSprite.FadeOut(100);
+                    break;
+            }
         }
     }
 }

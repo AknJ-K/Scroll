@@ -129,12 +129,18 @@ namespace osu.Game.Rulesets.Scroll.UI
 
         internal void OnNewResult(DrawableHitObject judgedObject, JudgementResult result)
         {
-            if (judgedObject is DrawableHit scrollHitObject)
+            switch (judgedObject)
             {
-                if (result.IsHit)
-                    addExplosion(scrollHitObject.HitActions);
-                else if (scrollHitObject.PressedAction.HasValue && !scrollHitObject.HitActions.Contains(scrollHitObject.PressedAction.Value))
-                    addExplosion(new ScrollAction[] { scrollHitObject.PressedAction.Value }, true);
+                case DrawableHit hit:
+                    if (result.IsHit)
+                        addExplosion(hit.HitActions);
+                    else if (hit.PressedAction.HasValue && !hit.HitActions.Contains(hit.PressedAction.Value))
+                        addExplosion(new ScrollAction[] { hit.PressedAction.Value }, true);
+                    break;
+                case DrawableFreestyleTick tick:
+                    if (tick.PressedAction.HasValue)
+                        addExplosion(new ScrollAction[] { tick.PressedAction.Value });
+                    break;
             }
         }
 

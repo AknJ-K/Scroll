@@ -1,3 +1,4 @@
+using System;
 using System.Threading;
 using osu.Game.Rulesets.Objects.Types;
 using osu.Game.Rulesets.Scoring;
@@ -20,12 +21,13 @@ namespace osu.Game.Rulesets.Scroll.Objects
         {
             base.CreateNestedHitObjects(cancellationToken);
 
+            double maxI = Math.Max(1, RequiredHits - 1);
             for (int i = 0; i < RequiredHits; i++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 AddNested(new FreestyleTick
                 {
-                    StartTime = StartTime,
+                    StartTime = StartTime + Duration * (i / maxI),
                     Samples = Samples,
                 });
             }

@@ -56,12 +56,14 @@ namespace osu.Game.Rulesets.Scroll.Beatmaps
                     break;
 
                 case IHasDuration endTimeData:
+                    double hitMultiplier = RequiredFreestyleHitsPerSecond(beatmap.Difficulty.OverallDifficulty);
+
                     yield return new Freestyle
                     {
                         StartTime = original.StartTime,
                         Samples = original.Samples,
                         Duration = endTimeData.Duration,
-                        RequiredHits = (int)Math.Max(1, endTimeData.Duration / 1000)
+                        RequiredHits = (int)Math.Max(1, endTimeData.Duration / 1000 * hitMultiplier)
                     };
                     break;
 
@@ -75,6 +77,9 @@ namespace osu.Game.Rulesets.Scroll.Beatmaps
                     break;
             }
         }
+
+        public static double RequiredFreestyleHitsPerSecond(double overallDifficulty)
+            => IBeatmapDifficultyInfo.DifficultyRange(overallDifficulty, 6, 10, 15);
 
         private ScrollAction getAction(HitObject hitObject)
         {

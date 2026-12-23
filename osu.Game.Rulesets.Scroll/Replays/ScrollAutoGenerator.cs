@@ -29,6 +29,21 @@ namespace osu.Game.Rulesets.Scroll.Replays
                     case Hit hit:
                         addFrame(hitObject.StartTime, hit.Actions[0]);
                         break;
+                    case Freestyle freestyle:
+                        int d = 0;
+                        int count = 0;
+                        int req = freestyle.RequiredHits;
+                        double hitRate = Math.Min(100, freestyle.Duration / req);
+
+                        for (double j = hitObject.StartTime; j < freestyle.EndTime; j += hitRate)
+                        {
+                            addFrame(j, (ScrollAction)d);
+                            d = (d + 1) % 6;
+                            if (++count == req)
+                                break;
+                        }
+
+                        break;
                 }
             }
         }

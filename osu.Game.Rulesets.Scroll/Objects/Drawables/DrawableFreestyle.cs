@@ -20,6 +20,8 @@ namespace osu.Game.Rulesets.Scroll.Objects.Drawables
     {
         public override bool DisplayResult => false;
 
+        public ScrollAction? PressedAction = null;
+
         private readonly Container<DrawableFreestyleTick> ticks;
 
         public DrawableFreestyle()
@@ -36,6 +38,13 @@ namespace osu.Game.Rulesets.Scroll.Objects.Drawables
             Y = 0;
 
             AddInternal(ticks = new Container<DrawableFreestyleTick> { RelativeSizeAxes = Axes.Both });
+        }
+
+        protected override void Update()
+        {
+            base.Update();
+
+            X = 0;
         }
 
         protected override void AddNestedHitObject(DrawableHitObject hitObject)
@@ -82,7 +91,7 @@ namespace osu.Game.Rulesets.Scroll.Objects.Drawables
                     }
                 }
 
-                nextTick?.TriggerResult(true);
+                nextTick?.TriggerResult(true, PressedAction);
 
                 int numHits = ticks.Count(r => r.IsHit);
 
@@ -122,6 +131,8 @@ namespace osu.Game.Rulesets.Scroll.Objects.Drawables
 
             if (AllJudged)
                 return false;
+
+            PressedAction = e.Action;
 
             UpdateResult(true);
 
