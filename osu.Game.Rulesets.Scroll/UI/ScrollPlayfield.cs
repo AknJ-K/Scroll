@@ -40,7 +40,8 @@ namespace osu.Game.Rulesets.Scroll.UI
 
         public const double CLOCK_POSITION_OFFSET = 1;
 
-        private ScrollCharacter character;
+        public ScrollCharacter Character;
+
         private GameplaySampleTriggerSource sampleTriggerSource;
 
         private LaneContainer laneContainer = null;
@@ -89,7 +90,7 @@ namespace osu.Game.Rulesets.Scroll.UI
                                     Origin = Anchor.Centre,
                                 },
                                 sampleTriggerSource = new GameplaySampleTriggerSource(HitObjectContainer),
-                                character = new ScrollCharacter
+                                Character = new ScrollCharacter
                                 {
                                     Origin = Anchor.Centre,
                                 },
@@ -124,7 +125,7 @@ namespace osu.Game.Rulesets.Scroll.UI
         private void addExplosion(ScrollAction[] actions, bool incorrect = false)
         {
             hitExplosionContainer.Add(explosionPool
-                .Get(explosion => explosion.Apply(actions, character, incorrect)));
+                .Get(explosion => explosion.Apply(actions, Character, incorrect)));
         }
 
         internal void OnNewResult(DrawableHitObject judgedObject, JudgementResult result)

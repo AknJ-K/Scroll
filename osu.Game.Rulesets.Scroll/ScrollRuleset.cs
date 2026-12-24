@@ -45,6 +45,9 @@ namespace osu.Game.Rulesets.Scroll
                     {
                         new MultiMod(new ScrollModSuddenDeath(), new ScrollModPerfect()),
                         new MultiMod(new ScrollModDoubleTime(), new ScrollModNightcore()),
+                        new ScrollModHidden(),
+                        new ScrollModFlashlight(),
+                        new ScrollModAccuracyChallenge(),
                     };
 
                 case ModType.Automation:

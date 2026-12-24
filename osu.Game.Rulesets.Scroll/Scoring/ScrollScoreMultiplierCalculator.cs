@@ -18,6 +18,9 @@ namespace osu.Game.Rulesets.Scroll.Scoring
             Single<ScrollModNightcore>(hasMultiplier: nightcore => rateAdjustMultiplier(nightcore.SpeedChange.Value));
             // Perfect
             // Sudden death
+            Single<ScrollModHidden>(hasMultiplier: 1.06);
+            Single<ScrollModFlashlight>(hasMultiplier: 1.12);
+            // Accuracy challenge
             #endregion
 
             #region Automation
