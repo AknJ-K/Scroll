@@ -49,7 +49,7 @@ namespace osu.Game.Rulesets.Scroll.Mods
             {
                 base.Update();
 
-                FlashlightPosition = playfield.Character.ToSpaceOfOtherDrawable(playfield.Character.DrawPosition, this);
+                FlashlightPosition = playfield.ToSpaceOfOtherDrawable(playfield.Character.DrawPosition, this);
             }
 
             private const double scale_animation_speed = 1.0 / 1000;
