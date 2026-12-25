@@ -12,6 +12,8 @@ using osu.Framework.Extensions.Color4Extensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
+using osu.Framework.Graphics.Sprites;
+using osu.Framework.Graphics.Textures;
 using osu.Framework.Input.Bindings;
 using osu.Framework.Input.Events;
 using osu.Game.Beatmaps;
@@ -45,7 +47,8 @@ namespace osu.Game.Rulesets.Scroll.UI
 
         private GameplaySampleTriggerSource sampleTriggerSource;
 
-        private LaneContainer laneContainer = null;
+        private Sprite background = null;
+        private Container scrollingContainer = null;
         private BarLinePlayfield barLinePlayfield = null;
         private HitExplosionContainer hitExplosionContainer = null;
         private HitExplosionPool explosionPool = null;
@@ -54,7 +57,7 @@ namespace osu.Game.Rulesets.Scroll.UI
         protected IBeatSyncProvider BeatSyncSource { get; private set; } = null!;
 
         [BackgroundDependencyLoader]
-        private void load()
+        private void load(TextureStore textures)
         {
             AddRangeInternal(new Drawable[]
             {
@@ -65,44 +68,54 @@ namespace osu.Game.Rulesets.Scroll.UI
                     Origin = Anchor.Centre,
 
                     Masking = true,
-                    CornerRadius = 20,
+                    CornerRadius = 50,
+                    CornerExponent = 4,
 
-                    Child = laneContainer = new LaneContainer
+                    Children = new Drawable[]
                     {
-                        RelativeSizeAxes = Axes.Both,
-                        Child = new Container
+                        background = new Sprite
                         {
-                            RelativeSizeAxes = Axes.X,
-                            AutoSizeAxes = Axes.Y,
-                            Anchor = Anchor.Centre,
-                            Origin = Anchor.Centre,
-                            Padding = new MarginPadding
-                            {
-                                Left = LANE_HEIGHT,
-                                Right = LANE_HEIGHT,
-                                Top = LANE_HEIGHT,
-                                Bottom = LANE_HEIGHT
-                            },
-                            Children = new Drawable[]
-                            {
-                                barLinePlayfield = new BarLinePlayfield
-                                {
-                                    RelativeSizeAxes = Axes.Both,
-                                },
-                                HitObjectContainer,
-                                hitExplosionContainer = new HitExplosionContainer
-                                {
-                                    RelativeSizeAxes = Axes.Both,
-                                    Origin = Anchor.Centre,
-                                },
-                                sampleTriggerSource = new GameplaySampleTriggerSource(HitObjectContainer),
-                                Character = new ScrollCharacter
-                                {
-                                    Origin = Anchor.Centre,
-                                },
-                            }
+                            RelativeSizeAxes = Axes.Both,
+                            Colour = Color4.White.Opacity(0.5f),
+                            Texture = textures.Get("vignette", WrapMode.ClampToEdge, WrapMode.ClampToEdge),
                         },
-                    },
+                        scrollingContainer = new Container
+                        {
+                            RelativeSizeAxes = Axes.Both,
+                            Child = new Container
+                            {
+                                RelativeSizeAxes = Axes.X,
+                                AutoSizeAxes = Axes.Y,
+                                Anchor = Anchor.Centre,
+                                Origin = Anchor.Centre,
+                                Padding = new MarginPadding
+                                {
+                                    Left = LANE_HEIGHT,
+                                    Right = LANE_HEIGHT,
+                                    Top = LANE_HEIGHT,
+                                    Bottom = LANE_HEIGHT
+                                },
+                                Children = new Drawable[]
+                                {
+                                    barLinePlayfield = new BarLinePlayfield
+                                    {
+                                        RelativeSizeAxes = Axes.Both,
+                                    },
+                                    HitObjectContainer,
+                                    hitExplosionContainer = new HitExplosionContainer
+                                    {
+                                        RelativeSizeAxes = Axes.Both,
+                                        Origin = Anchor.Centre,
+                                    },
+                                    sampleTriggerSource = new GameplaySampleTriggerSource(HitObjectContainer),
+                                    Character = new ScrollCharacter
+                                    {
+                                        Origin = Anchor.Centre,
+                                    },
+                                }
+                            },
+                        },
+                    }
                 }
             });
 
@@ -127,7 +140,7 @@ namespace osu.Game.Rulesets.Scroll.UI
             base.Update();
 
             double measure = TimingUtils.GetCurrentBarAtTime(BeatSyncSource.ControlPoints, BeatSyncSource.Clock.CurrentTime + CLOCK_POSITION_OFFSET);
-            laneContainer.Y = (float)(MathUtils.Modulo(measure, 1) * -LANE_HEIGHT);
+            scrollingContainer.Y = (float)(MathUtils.Modulo(measure, 1) * -LANE_HEIGHT);
         }
 
         public override void Add(HitObject hitObject)
@@ -214,66 +227,6 @@ namespace osu.Game.Rulesets.Scroll.UI
 
         public void OnReleased(KeyBindingReleaseEvent<ScrollAction> e)
         {
-        }
-
-        private partial class LaneContainer : BeatSyncedContainer
-        {
-            private OsuColour colours;
-            private FillFlowContainer fill;
-
-            private readonly Container content = new Container
-            {
-                RelativeSizeAxes = Axes.Both,
-            };
-
-            protected override Container<Drawable> Content => content;
-
-            [BackgroundDependencyLoader]
-            private void load(OsuColour colours)
-            {
-                this.colours = colours;
-
-                InternalChildren = new Drawable[]
-                {
-                    fill = new FillFlowContainer
-                    {
-                        RelativeSizeAxes = Axes.X,
-                        AutoSizeAxes = Axes.Y,
-                        Direction = FillDirection.Vertical,
-                    },
-                    content,
-                };
-
-                for (int i = 0; i < LANE_COUNT; i++)
-                    fill.Add(new Lane
-                    {
-                        RelativeSizeAxes = Axes.X,
-                        Height = LANE_HEIGHT,
-                    });
-            }
-
-            private partial class Lane : CompositeDrawable
-            {
-                public Lane()
-                {
-                    InternalChildren = new Drawable[]
-                    {
-                        new Box
-                        {
-                            Colour = Color4.White.Opacity(0.5f),
-                            RelativeSizeAxes = Axes.Both,
-                            Anchor = Anchor.Centre,
-                            Origin = Anchor.Centre,
-                        },
-                    };
-                }
-            }
-
-            protected override void OnNewBeat(int beatIndex, TimingControlPoint timingPoint, EffectControlPoint effectPoint, ChannelAmplitudes amplitudes)
-            {
-                if (effectPoint.KiaiMode)
-                    fill.FlashColour(colours.PinkLight, 800, Easing.In);
-            }
         }
     }
 }
