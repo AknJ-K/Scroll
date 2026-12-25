@@ -2,6 +2,7 @@
 // See the LICENCE file in the repository root for full licence text.
 
 using System.Collections.Generic;
+using JetBrains.Annotations;
 using osu.Framework.Allocation;
 using osu.Framework.Input;
 using osu.Game.Beatmaps;
@@ -9,12 +10,14 @@ using osu.Game.Configuration;
 using osu.Game.Input.Handlers;
 using osu.Game.Replays;
 using osu.Game.Rulesets.Mods;
+using osu.Game.Rulesets.Objects;
 using osu.Game.Rulesets.Objects.Drawables;
 using osu.Game.Rulesets.Scroll.Objects;
 using osu.Game.Rulesets.Scroll.Objects.Drawables;
 using osu.Game.Rulesets.Scroll.Replays;
 using osu.Game.Rulesets.UI;
 using osu.Game.Rulesets.UI.Scrolling;
+using osu.Game.Screens.Play;
 
 namespace osu.Game.Rulesets.Scroll.UI
 {
@@ -24,6 +27,12 @@ namespace osu.Game.Rulesets.Scroll.UI
         public DrawableScrollRuleset(ScrollRuleset ruleset, IBeatmap beatmap, IReadOnlyList<Mod> mods = null)
             : base(ruleset, beatmap, mods)
         {
+        }
+
+        [BackgroundDependencyLoader]
+        private void load()
+        {
+            new ScrollBarLineGenerator(Beatmap).BarLines.ForEach(bar => Playfield.Add(bar));
         }
 
         protected new ScrollPlayfieldAdjustmentContainer PlayfieldAdjustmentContainer => (ScrollPlayfieldAdjustmentContainer)base.PlayfieldAdjustmentContainer;

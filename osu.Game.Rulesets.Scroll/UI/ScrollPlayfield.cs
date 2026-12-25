@@ -19,6 +19,7 @@ using osu.Game.Beatmaps.ControlPoints;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Containers;
 using osu.Game.Rulesets.Judgements;
+using osu.Game.Rulesets.Objects;
 using osu.Game.Rulesets.Objects.Drawables;
 using osu.Game.Rulesets.Scoring;
 using osu.Game.Rulesets.Scroll.Objects;
@@ -45,6 +46,7 @@ namespace osu.Game.Rulesets.Scroll.UI
         private GameplaySampleTriggerSource sampleTriggerSource;
 
         private LaneContainer laneContainer = null;
+        private BarLinePlayfield barLinePlayfield = null;
         private HitExplosionContainer hitExplosionContainer = null;
         private HitExplosionPool explosionPool = null;
 
@@ -83,6 +85,10 @@ namespace osu.Game.Rulesets.Scroll.UI
                             },
                             Children = new Drawable[]
                             {
+                                barLinePlayfield = new BarLinePlayfield
+                                {
+                                    RelativeSizeAxes = Axes.Both,
+                                },
                                 HitObjectContainer,
                                 hitExplosionContainer = new HitExplosionContainer
                                 {
@@ -101,6 +107,8 @@ namespace osu.Game.Rulesets.Scroll.UI
             });
 
             AddInternal(explosionPool = new HitExplosionPool());
+
+            RegisterPool<BarLine, DrawableBarLine>(32);
         }
 
         protected override void LoadComplete()
@@ -120,6 +128,58 @@ namespace osu.Game.Rulesets.Scroll.UI
 
             double measure = TimingUtils.GetCurrentBarAtTime(BeatSyncSource.ControlPoints, BeatSyncSource.Clock.CurrentTime + CLOCK_POSITION_OFFSET);
             laneContainer.Y = (float)(MathUtils.Modulo(measure, 1) * -LANE_HEIGHT);
+        }
+
+        public override void Add(HitObject hitObject)
+        {
+            switch (hitObject)
+            {
+                case BarLine barLine:
+                    barLinePlayfield.Add(barLine);
+                    break;
+
+                default:
+                    base.Add(hitObject);
+                    break;
+            }
+        }
+
+        public override bool Remove(HitObject hitObject)
+        {
+            switch (hitObject)
+            {
+                case BarLine barLine:
+                    return barLinePlayfield.Remove(barLine);
+
+                default:
+                    return base.Remove(hitObject);
+            }
+        }
+
+        public override void Add(DrawableHitObject h)
+        {
+            switch (h)
+            {
+                case DrawableBarLine barLine:
+                    barLinePlayfield.Add(barLine);
+                    break;
+
+                default:
+                    base.Add(h);
+                    break;
+            }
+        }
+
+        public override bool Remove(DrawableHitObject h)
+        {
+            switch (h)
+            {
+                case DrawableBarLine barLine:
+                    return barLinePlayfield.Remove(barLine);
+
+                default:
+                    return base.Remove(h);
+            }
         }
 
         private void addExplosion(ScrollAction[] actions, bool incorrect = false)

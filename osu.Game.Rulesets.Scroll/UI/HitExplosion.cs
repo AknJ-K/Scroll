@@ -112,7 +112,7 @@ namespace osu.Game.Rulesets.Scroll.UI
             this.ScaleTo(new Vector2(1, 1), 200)
                 .Then().ScaleTo(new Vector2(-1, 1), 300)
                 .Then().ScaleTo(new Vector2(1, 1), 300)
-                .Then(Incorrect ? 0 : 2200).FadeOut(500).Expire();
+                .Then(Incorrect ? 0 : 4200).FadeOut(500).Expire();
 
             symbol.Colour = new Color4(2f, 2f, 2f, 2f);
             symbol.FadeColour(Color4.LightGray, 1000);
