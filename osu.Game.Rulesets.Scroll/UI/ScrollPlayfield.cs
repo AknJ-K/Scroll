@@ -4,6 +4,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using osu.Framework.Allocation;
 using osu.Framework.Audio.Track;
@@ -47,7 +48,6 @@ namespace osu.Game.Rulesets.Scroll.UI
 
         private GameplaySampleTriggerSource sampleTriggerSource;
 
-        private Sprite background = null;
         private Container scrollingContainer = null;
         private BarLinePlayfield barLinePlayfield = null;
         private HitExplosionContainer hitExplosionContainer = null;
@@ -73,11 +73,9 @@ namespace osu.Game.Rulesets.Scroll.UI
 
                     Children = new Drawable[]
                     {
-                        background = new Sprite
+                        new PlayfieldBackground
                         {
                             RelativeSizeAxes = Axes.Both,
-                            Colour = Color4.White.Opacity(0.5f),
-                            Texture = textures.Get("vignette", WrapMode.ClampToEdge, WrapMode.ClampToEdge),
                         },
                         scrollingContainer = new Container
                         {
@@ -227,6 +225,34 @@ namespace osu.Game.Rulesets.Scroll.UI
 
         public void OnReleased(KeyBindingReleaseEvent<ScrollAction> e)
         {
+        }
+
+        private partial class PlayfieldBackground : BeatSyncedContainer
+        {
+            private static readonly Color4 background_color = Color4.White.Opacity(0.5f);
+
+            private OsuColour colours;
+
+            [BackgroundDependencyLoader]
+            private void load(TextureStore textures, OsuColour colours)
+            {
+                this.colours = colours;
+
+                Child = new Sprite
+                {
+                    RelativeSizeAxes = Axes.Both,
+                    Colour = background_color,
+                    Texture = textures.Get("vignette", WrapMode.ClampToEdge, WrapMode.ClampToEdge),
+                };
+            }
+
+            protected override void OnNewBeat(int beatIndex, TimingControlPoint timingPoint, EffectControlPoint effectPoint, ChannelAmplitudes amplitudes)
+            {
+                if (effectPoint.KiaiMode)
+                    Child.FlashColour(colours.PinkLighter, 800, Easing.In);
+                else
+                    Child.FadeColour(background_color, 800, Easing.Out);
+            }
         }
     }
 }
