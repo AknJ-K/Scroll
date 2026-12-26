@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using osu.Game.Audio;
 using osu.Game.Beatmaps;
 using osu.Game.Rulesets.Objects;
 using osu.Game.Rulesets.Objects.Types;
@@ -39,20 +40,19 @@ namespace osu.Game.Rulesets.Scroll.Beatmaps
         {
             switch (original)
             {
-                case IHasPath:
-                    // TODO: proper handling of sliders
+                case IHasPathWithRepeats path:
+                    int spanCount = path.SpanCount();
+                    var additionalSamples = new Dictionary<double, IList<HitSampleInfo>>();
+                    for (int i = 1; i <= spanCount; i++)
+                        additionalSamples.Add(path.Duration * ((float)i / spanCount), path.NodeSamples[i]);
+
                     yield return new Hit
                     {
-                        Samples = original.Samples,
+                        Samples = path.NodeSamples[0],
                         StartTime = original.StartTime,
                         Actions = new ScrollAction[] { getAction(original) },
+                        AdditionalSamples = additionalSamples,
                     };
-                    // yield return new Hit
-                    // {
-                    //     Samples = original.Samples,
-                    //     StartTime = pathData.EndTime,
-                    //     Actions = new ScrollAction[] { getAction(original) },
-                    // };
                     break;
 
                 case IHasDuration endTimeData:

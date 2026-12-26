@@ -5,10 +5,12 @@ using osu.Framework.Allocation;
 using osu.Framework.Bindables;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Colour;
+using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Sprites;
 using osu.Framework.Graphics.Textures;
 using osu.Framework.Input.Bindings;
 using osu.Framework.Input.Events;
+using osu.Game.Rulesets.Objects;
 using osu.Game.Rulesets.Objects.Drawables;
 using osu.Game.Rulesets.Scroll.UI;
 using osuTK;
@@ -24,6 +26,8 @@ namespace osu.Game.Rulesets.Scroll.Objects.Drawables
 
         public Sprite SymbolSprite;
 
+        private Container<DrawableSampleTick> ticks;
+
         public DrawableHit(Hit hitObject)
             : base(hitObject)
         {
@@ -38,6 +42,10 @@ namespace osu.Game.Rulesets.Scroll.Objects.Drawables
         [BackgroundDependencyLoader]
         private void load(ScrollPlayfield playfield, TextureStore textures)
         {
+            AddInternal(ticks = new Container<DrawableSampleTick>
+            {
+                RelativeSizeAxes = Axes.Both,
+            });
             Texture texture;
             if (HitActions.Length == 1)
                 texture = textures.Get($"Symbols/Symbol{(int)HitActions[0]}");
@@ -50,12 +58,44 @@ namespace osu.Game.Rulesets.Scroll.Objects.Drawables
             });
         }
 
+        protected override void AddNestedHitObject(DrawableHitObject hitObject)
+        {
+            base.AddNestedHitObject(hitObject);
+
+            switch (hitObject)
+            {
+                case DrawableSampleTick tick:
+                    ticks.Add(tick);
+                    break;
+            }
+        }
+
+        protected override void ClearNestedHitObjects()
+        {
+            base.ClearNestedHitObjects();
+            ticks.Clear(false);
+        }
+
+        protected override DrawableHitObject CreateNestedHitObject(HitObject hitObject)
+        {
+            switch (hitObject)
+            {
+                case SampleTick tick:
+                    return new DrawableSampleTick(tick);
+            }
+
+            return base.CreateNestedHitObject(hitObject);
+        }
+
         protected override void CheckForResult(bool userTriggered, double timeOffset)
         {
             if (!userTriggered)
             {
                 if (!HitObject.HitWindows.CanBeHit(timeOffset))
+                {
                     ApplyMinResult();
+                    propagateMissToTicks();
+                }
                 return;
             }
 
@@ -64,9 +104,15 @@ namespace osu.Game.Rulesets.Scroll.Objects.Drawables
                 return;
 
             if (PressedAction is null || !HitActions.Contains(PressedAction.Value))
+            {
                 ApplyMinResult();
+                propagateMissToTicks();
+            }
             else
+            {
                 ApplyResult(result);
+                propagateOffsetToTicks(-timeOffset);
+            }
         }
 
         public override bool OnPressed(KeyBindingPressEvent<ScrollAction> e)
@@ -99,6 +145,22 @@ namespace osu.Game.Rulesets.Scroll.Objects.Drawables
                     SymbolSprite.Colour = Color4.White;
                     SymbolSprite.Alpha = 0.5f;
                     break;
+            }
+        }
+
+        private void propagateOffsetToTicks(double offset)
+        {
+            foreach (var tick in ticks)
+            {
+                tick.Offset = offset;
+            }
+        }
+
+        private void propagateMissToTicks()
+        {
+            foreach (var tick in ticks)
+            {
+                tick.TriggerResult(false);
             }
         }
     }
