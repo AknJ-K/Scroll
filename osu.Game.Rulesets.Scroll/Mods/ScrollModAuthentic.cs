@@ -1,6 +1,7 @@
 
 using osu.Framework.Graphics.Sprites;
 using osu.Framework.Localisation;
+using osu.Game.Graphics;
 using osu.Game.Rulesets.Mods;
 using osu.Game.Rulesets.Scroll.Objects;
 using osu.Game.Rulesets.Scroll.UI;
@@ -15,9 +16,9 @@ namespace osu.Game.Rulesets.Scroll.Mods
 
         public override string Acronym => "AU";
 
-        public override LocalisableString Description => "Works better on a CRT...";
+        public override LocalisableString Description => "The authentic experience.";
 
-        public override IconUsage? Icon => FontAwesome.Solid.Tv;
+        public override IconUsage? Icon => OsuIcon.ModClassic;
 
         public override ModType Type => ModType.Fun;
 
