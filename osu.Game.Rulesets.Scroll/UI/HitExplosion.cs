@@ -75,9 +75,9 @@ namespace osu.Game.Rulesets.Scroll.UI
             });
         }
 
-        public void Apply(ScrollAction[] actions, ScrollCharacter character, bool incorrect)
+        public void Apply(ScrollAction[] actions, double hitTime, bool incorrect)
         {
-            HitTime = character.Clock.CurrentTime;
+            HitTime = hitTime;
             Incorrect = incorrect;
 
             if (actions == ScrollHitObject.ALL_ACTIONS)

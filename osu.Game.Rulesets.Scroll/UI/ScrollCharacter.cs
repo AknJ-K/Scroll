@@ -18,6 +18,9 @@ namespace osu.Game.Rulesets.Scroll.UI
 {
     public partial class ScrollCharacter : BeatSyncedContainer
     {
+        public PositionIndex Index = 0;
+        public double OffsetX = 0;
+
         [BackgroundDependencyLoader]
         private void load(TextureStore textures)
         {
@@ -39,7 +42,8 @@ namespace osu.Game.Rulesets.Scroll.UI
             base.Update();
 
             double bar = TimingUtils.GetCurrentBarAtTime(BeatSyncSource.ControlPoints, BeatSyncSource.Clock.CurrentTime + ScrollPlayfield.CLOCK_POSITION_OFFSET);
-            X = (float)MathUtils.Modulo(bar, 1) * Parent.ChildSize.X;
+            double barProgress = MathUtils.Modulo(bar, 1);
+            X = (float)(barProgress + OffsetX + (int)Index) * Parent.ChildSize.X;
         }
 
         protected override void OnNewBeat(int beatIndex, TimingControlPoint timingPoint, EffectControlPoint effectPoint, ChannelAmplitudes amplitudes)
@@ -60,6 +64,13 @@ namespace osu.Game.Rulesets.Scroll.UI
                 Child.RotateTo(0, 500, Easing.Out);
                 Child.MoveTo(Vector2.Zero, 500, Easing.Out);
             }
+        }
+
+        public enum PositionIndex
+        {
+            Previous = 1,
+            Current = 0,
+            Next = -1,
         }
     }
 }

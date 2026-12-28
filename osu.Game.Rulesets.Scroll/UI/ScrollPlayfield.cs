@@ -44,7 +44,7 @@ namespace osu.Game.Rulesets.Scroll.UI
 
         public const double CLOCK_POSITION_OFFSET = 1;
 
-        public ScrollCharacter Character;
+        public Container<ScrollCharacter> Characters;
 
         private GameplaySampleTriggerSource sampleTriggerSource;
 
@@ -106,10 +106,31 @@ namespace osu.Game.Rulesets.Scroll.UI
                                         Origin = Anchor.Centre,
                                     },
                                     sampleTriggerSource = new GameplaySampleTriggerSource(HitObjectContainer),
-                                    Character = new ScrollCharacter
+                                    Characters = new Container<ScrollCharacter>
                                     {
-                                        Origin = Anchor.Centre,
-                                    },
+                                        RelativeSizeAxes = Axes.Both,
+                                        Children = new ScrollCharacter[]
+                                        {
+                                            new ScrollCharacter
+                                            {
+                                                Origin = Anchor.Centre,
+                                                Y = -LANE_HEIGHT,
+                                                Index = ScrollCharacter.PositionIndex.Previous
+                                            },
+                                            new ScrollCharacter
+                                            {
+                                                Origin = Anchor.Centre,
+                                                Y = 0,
+                                                Index = ScrollCharacter.PositionIndex.Current
+                                            },
+                                            new ScrollCharacter
+                                            {
+                                                Origin = Anchor.Centre,
+                                                Y = LANE_HEIGHT,
+                                                Index = ScrollCharacter.PositionIndex.Next
+                                            }
+                                        }
+                                    }
                                 }
                             },
                         },
@@ -196,7 +217,7 @@ namespace osu.Game.Rulesets.Scroll.UI
         private void addExplosion(ScrollAction[] actions, bool incorrect = false)
         {
             hitExplosionContainer.Add(explosionPool
-                .Get(explosion => explosion.Apply(actions, Character, incorrect)));
+                .Get(explosion => explosion.Apply(actions, Time.Current, incorrect)));
         }
 
         internal void OnNewResult(DrawableHitObject judgedObject, JudgementResult result)

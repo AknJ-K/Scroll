@@ -56,6 +56,11 @@ namespace osu.Game.Rulesets.Scroll
                         new ScrollModRelax(),
                     };
 
+                case ModType.Fun:
+                    return new Mod[] {
+                        new ScrollModAuthentic(),
+                    };
+
                 default:
                     return Array.Empty<Mod>();
             }
