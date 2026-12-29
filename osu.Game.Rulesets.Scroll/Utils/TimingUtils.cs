@@ -1,11 +1,36 @@
 using System;
 using System.Linq;
+using osu.Framework.Extensions.IEnumerableExtensions;
+using osu.Framework.Utils;
 using osu.Game.Beatmaps.ControlPoints;
 
 namespace osu.Game.Rulesets.Scroll.Utils
 {
     public static partial class TimingUtils
     {
+        public static double GetBarStartAtTime(ControlPointInfo controlPointInfo, double time)
+        {
+            TimingControlPoint timingPoint = controlPointInfo.TimingPointAt(time);
+            double timingPointBarLength = timingPoint.BeatLength * timingPoint.TimeSignature.Numerator;
+            return MathUtils.Floor(time - timingPoint.Time, timingPointBarLength) + timingPoint.Time;
+        }
+        public static double GetBarLengthAtTime(ControlPointInfo controlPointInfo, double time)
+        {
+            TimingControlPoint timingPoint = controlPointInfo.TimingPointAt(time);
+            TimingControlPoint nextTimingPoint = controlPointInfo.TimingPoints.GetNext(timingPoint) ?? timingPoint;
+            double timingPointBarLength = timingPoint.BeatLength * timingPoint.TimeSignature.Numerator;
+            if (timingPoint == nextTimingPoint)
+                return timingPointBarLength;
+
+            double barStart = MathUtils.Floor(time - timingPoint.Time, timingPointBarLength) + timingPoint.Time;
+            double barLength = MathUtils.Modulo(nextTimingPoint.Time - barStart, timingPointBarLength);
+
+            if (Precision.AlmostEquals(barLength, 0))
+                return timingPointBarLength;
+
+            return barLength;
+        }
+
         public static double GetCurrentBeatAtTime(ControlPointInfo controlPoints, double time) =>
             accumulateAtTime(
                 controlPoints,

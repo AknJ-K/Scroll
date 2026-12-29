@@ -1,8 +1,17 @@
 
+using System;
+
 namespace osu.Game.Rulesets.Scroll.Utils
 {
     public static partial class MathUtils
     {
+        public static double Floor(double value, double step)
+        {
+            if (step != 0)
+                return Math.Floor(value / step) * step;
+            return value;
+        }
+
         public static double Modulo(double x, double y)
         {
             double value = x % y;
@@ -10,7 +19,6 @@ namespace osu.Game.Rulesets.Scroll.Utils
             {
                 value += y;
             }
-            value += 0d;
             return value;
         }
 
@@ -21,7 +29,6 @@ namespace osu.Game.Rulesets.Scroll.Utils
             {
                 value += y;
             }
-            value += 0f;
             return value;
         }
     }

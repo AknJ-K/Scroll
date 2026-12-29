@@ -23,6 +23,8 @@ namespace osu.Game.Rulesets.Scroll
 
         public override DrawableRuleset CreateDrawableRulesetWith(IBeatmap beatmap, IReadOnlyList<Mod> mods = null) => new DrawableScrollRuleset(this, beatmap, mods);
 
+        public override ScoreProcessor CreateScoreProcessor() => new ScrollScoreProcessor();
+
         public override HealthProcessor CreateHealthProcessor(double drainStartTime) => new ScrollHealthProcessor(drainStartTime);
 
         public override IBeatmapConverter CreateBeatmapConverter(IBeatmap beatmap) => new ScrollBeatmapConverter(beatmap, this);
