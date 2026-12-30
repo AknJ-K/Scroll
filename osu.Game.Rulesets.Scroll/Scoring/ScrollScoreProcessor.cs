@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using osu.Framework.Logging;
 using osu.Game.Beatmaps;
 using osu.Game.Extensions;
 using osu.Game.Rulesets.Difficulty.Utils;
@@ -17,21 +18,37 @@ namespace osu.Game.Rulesets.Scroll.Scoring
     public partial class ScrollScoreProcessor : ScoreProcessor
     {
         private int currentBar = int.MinValue;
-        private double score = 0;
+        private Dictionary<int, double> scores = new Dictionary<int, double>();
 
         private ProgramEntry[] blueMeter;
         private ProgramEntry[] orangeMeter;
         private ProgramEntry[] purpleMeter;
 
-        #region Teacher Meter
         private int objectCount = 0;
         private IEnumerable<ScrollAction> expectedActions = Array.Empty<ScrollAction>();
         private HashSet<ScrollAction> pressedActions = new HashSet<ScrollAction>();
 
-        private int inputs => hitCount + missCount;
-        private int hitCount = 0;
-        private int missCount = 0;
-        #endregion
+        private int getInputs(double time)
+        {
+            return getHitCount(time);
+        }
+
+        private int getHitCount(double time)
+        {
+            double barStart = TimingUtils.GetBarStartAtTime(Beatmap.Value.ControlPointInfo, time);
+            double barEnd = barStart + TimingUtils.GetBarLengthAtTime(Beatmap.Value.ControlPointInfo, time);
+
+            return judgements.Count(j => j.Type.IsHit() && j.HitObject is Hit && j.HitObject.StartTime >= barStart && j.HitObject.StartTime < barEnd);
+        }
+        private int getMissCount(double time)
+        {
+            double barStart = TimingUtils.GetBarStartAtTime(Beatmap.Value.ControlPointInfo, time);
+            double barEnd = barStart + TimingUtils.GetBarLengthAtTime(Beatmap.Value.ControlPointInfo, time);
+
+            return judgements.Count(j => j.Type.IsMiss() && j.HitObject is Hit && j.HitObject.StartTime >= barStart && j.HitObject.StartTime < barEnd);
+        }
+
+        private List<JudgementResult> judgements = new List<JudgementResult>();
 
         public ScrollScoreProcessor()
             : base(new ScrollRuleset())
@@ -68,19 +85,22 @@ namespace osu.Game.Rulesets.Scroll.Scoring
 
         protected override void ApplyScoreChange(JudgementResult result)
         {
-            if (result.IsHit) hitCount++;
-            else missCount++;
+            judgements.Add(result);
         }
 
         protected override void RemoveScoreChange(JudgementResult result)
         {
-            if (result.IsHit) hitCount--;
-            else missCount--;
+            judgements.Remove(result);
         }
 
         protected double EvaluateMeters(bool max = false)
         {
-            return evaluateMeter(blueMeter, max) + evaluateMeter(orangeMeter, max) + evaluateMeter(purpleMeter, max);
+            double blue = evaluateMeter(blueMeter, max);
+            double orange = evaluateMeter(orangeMeter, max);
+            double purple = evaluateMeter(purpleMeter, max);
+            Logger.Log($"{objectCount} -- {getInputs(Time.Current - 1)}, {getHitCount(Time.Current - 1)}, {getMissCount(Time.Current - 1)}");
+            Logger.Log($"{blue}, {orange}, {purple}");
+            return blue + orange + purple;
         }
 
         private static double evaluateMeter(ProgramEntry[] meter, bool max)
@@ -107,29 +127,33 @@ namespace osu.Game.Rulesets.Scroll.Scoring
 
         private void setCurrentBar(int bar)
         {
+            if (bar > currentBar && objectCount > 0)
+                scores[bar] = EvaluateMeters();
             currentBar = bar;
-            if (objectCount > 0)
-                score += EvaluateMeters();
 
             double barStart = TimingUtils.GetBarStartAtTime(Beatmap.Value.ControlPointInfo, Time.Current);
             double barEnd = barStart + TimingUtils.GetBarLengthAtTime(Beatmap.Value.ControlPointInfo, Time.Current);
 
-            objectCount = Beatmap.Value.HitObjects.Count(h => h.StartTime >= barStart && h.StartTime < barEnd);
-            hitCount = 0;
-            missCount = 0;
+            objectCount = Beatmap.Value.HitObjects.Count(h => h is Hit && h.StartTime >= barStart && h.StartTime < barEnd);
         }
 
         protected override double ComputeTotalScore(double comboProgress, double accuracyProgress, double bonusPortion)
         {
-            return score;
+            double finalScore = 0;
+            foreach (var score in scores)
+            {
+                if (score.Key < currentBar)
+                    finalScore += score.Value;
+            }
+            return finalScore;
         }
 
-        private double normalAdd(bool max) => max ? objectCount : hitCount;
-        private double normalSub(bool max) => max ? 0 : -missCount;
+        private double normalAdd(bool max) => max ? objectCount : getHitCount(Time.Current - 100);
+        private double normalSub(bool max) => max ? 0 : -getMissCount(Time.Current - 100);
         private double nombarSub(bool max) => throw new NotImplementedException();
         private double mbarKeyOut(bool max) => throw new NotImplementedException();
         private double mbarTimeOut(bool max) => throw new NotImplementedException();
-        private double mbarNumOut(bool max) => max ? 0 : -Math.Abs(inputs - objectCount);
+        private double mbarNumOut(bool max) => max ? 0 : -Math.Abs(getInputs(Time.Current - 100) - objectCount);
         private double allkeyOutNh(bool max) => throw new NotImplementedException();
         private double allkeyOut(bool max) => throw new NotImplementedException();
         private double rendaOut(bool max)
@@ -140,12 +164,12 @@ namespace osu.Game.Rulesets.Scroll.Scoring
             int beats = Beatmap.Value.ControlPointInfo.TimingPointAt(Time.Current).TimeSignature.Numerator;
             int dots = beats * 4;
 
-            if (inputs + 2 >= dots)
+            if (getInputs(Time.Current - 100) + 2 >= dots)
                 return -1;
             return 0;
         }
-        private double manemaneCheckSub(bool max) => max ? objectCount : hitCount * 2 - inputs;
-        private double manemaneCheck(bool max) => manemaneCheckSub(max) - (max ? 0 : inputs - objectCount);
+        private double manemaneCheckSub(bool max) => max ? objectCount : getHitCount(Time.Current - 100) * 2 - getInputs(Time.Current - 100);
+        private double manemaneCheck(bool max) => manemaneCheckSub(max) - (max ? 0 : getInputs(Time.Current - 100) - objectCount);
 
         private struct ProgramEntry
         {
